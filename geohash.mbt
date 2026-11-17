@@ -19,47 +19,70 @@ pub fn geohash_encode(point : LatLng, precision : Int32) -> String? {
   if precision < 1 || precision > GEOHASH_MAX_PRECISION {
     return None
   }
+  let lat_bits = precision * 5 / 2
+  let lng_bits = precision * 5 - lat_bits
+  let row = geohash_axis_index(point.lat(), -90.0, 90.0, lat_bits)
+  let column = geohash_axis_index(point.lng(), -180.0, 180.0, lng_bits)
+  Some(geohash_from_indices(row, column, lat_bits, lng_bits))
+}
+
+///|
+/// Compare directly with split points. Adding 90/180 before dividing can round
+/// a coordinate just below a split onto it and select the wrong cell.
+fn geohash_axis_index(
+  coordinate : Double,
+  low : Double,
+  high : Double,
+  bits : Int32,
+) -> Int32 {
+  let mut index = 0
+  let mut lower = low
+  let mut upper = high
+  for _ in 0..<bits {
+    let mid = (lower + upper) / 2.0
+    index = index << 1
+    if coordinate >= mid {
+      index = index | 1
+      lower = mid
+    } else {
+      upper = mid
+    }
+  }
+  index
+}
+
+///|
+fn geohash_from_indices(
+  row : Int32,
+  column : Int32,
+  lat_bits : Int32,
+  lng_bits : Int32,
+) -> String {
   let alphabet = chars_of(GEOHASH_ALPHABET)
-  let mut lat_min = -90.0
-  let mut lat_max = 90.0
-  let mut lng_min = -180.0
-  let mut lng_max = 180.0
+  let mut lat = lat_bits
+  let mut lng = lng_bits
   let mut bits = 0
   let mut filled = 0
   let mut split_lng = true
-  let out : Array[Char] = []
-  for _ in 0..<(precision * 5) {
-    let mut bit = false
-    if split_lng {
-      let mid = (lng_min + lng_max) / 2.0
-      if point.lng() >= mid {
-        bit = true
-        lng_min = mid
-      } else {
-        lng_max = mid
-      }
+  let out = StringBuilder()
+  for _ in 0..<(lat_bits + lng_bits) {
+    let bit = if split_lng {
+      lng = lng - 1
+      (column >> lng) & 1
     } else {
-      let mid = (lat_min + lat_max) / 2.0
-      if point.lat() >= mid {
-        bit = true
-        lat_min = mid
-      } else {
-        lat_max = mid
-      }
+      lat = lat - 1
+      (row >> lat) & 1
     }
-    bits = bits << 1
-    if bit {
-      bits = bits | 1
-    }
+    bits = (bits << 1) | bit
     filled = filled + 1
     if filled == 5 {
-      out.push(alphabet[bits])
+      out.write_char(alphabet[bits])
       bits = 0
       filled = 0
     }
     split_lng = !split_lng
   }
-  Some(string_of(out))
+  out.to_string()
 }
 
 ///|
@@ -184,10 +207,10 @@ pub fn geohash_precision_for_meters(meters : Double) -> Int32? {
 }
 
 ///|
-/// The geohash cells that cover a bounding box at `precision`. Cells are
+/// The geohash keys a point inside the box can encode to at `precision`. Cells are
 /// returned in ascending latitude, then ascending longitude, and the list is
-/// `None` when it would exceed `max_cells` (default 1,000). A box crossing the
-/// antimeridian produces cells on both sides of the date line.
+/// `None` when it would exceed `max_cells` (default 1,000). The closed 180°
+/// boundary includes the canonical -180° key, matching `LatLng::new`.
 pub fn geohash_cover(
   box : BoundingBox,
   precision : Int32,
@@ -200,51 +223,25 @@ pub fn geohash_cover(
   let lng_bits = bits / 2 + bits % 2
   let lat_bits = bits / 2
   let columns = 1 << lng_bits
-  let rows = 1 << lat_bits
-  let width = 360.0 / columns.to_double()
-  let height = 180.0 / rows.to_double()
-  let row_start = clamp_int(
-    ((box.south() + 90.0) / height).floor().to_int(),
-    0,
-    rows - 1,
-  )
-  let row_end = clamp_int(
-    ((box.north() + 90.0) / height).floor().to_int(),
-    0,
-    rows - 1,
-  )
+  let row_start = geohash_axis_index(box.south(), -90.0, 90.0, lat_bits)
+  let row_end = geohash_axis_index(box.north(), -90.0, 90.0, lat_bits)
+  let west = if box.west() == 180.0 { -180.0 } else { box.west() }
+  let start = geohash_axis_index(west, -180.0, 180.0, lng_bits)
+  let end = geohash_axis_index(box.east(), -180.0, 180.0, lng_bits)
   let segments : Array[(Int32, Int32)] = []
-  if !box.crosses_antimeridian() {
-    let start = clamp_int(
-      ((box.west() + 180.0) / width).floor().to_int(),
-      0,
-      columns - 1,
-    )
-    let end = clamp_int(
-      ((box.east() + 180.0) / width).floor().to_int(),
-      0,
-      columns - 1,
-    )
-    segments.push((start, end))
-  } else {
-    let west_start = clamp_int(
-      ((box.west() + 180.0) / width).floor().to_int(),
-      0,
-      columns - 1,
-    )
-    let east_end = clamp_int(
-      ((box.east() + 180.0) / width).floor().to_int(),
-      0,
-      columns - 1,
-    )
-    // At coarse precision both sides of a crossing box can touch the same
-    // column. Enumerate their union once and budget the distinct cells.
-    if east_end >= west_start {
-      segments.push((0, columns - 1))
-    } else {
-      segments.push((west_start, columns - 1))
-      segments.push((0, east_end))
+  if box.west() == 180.0 && box.east() == 180.0 {
+    segments.push((0, 0))
+  } else if west <= box.east() {
+    if box.east() == 180.0 && start > 0 {
+      segments.push((0, 0))
     }
+    segments.push((start, end))
+  } else if end >= start {
+    // Coarse crossing segments overlap. Budget and emit their union once.
+    segments.push((0, columns - 1))
+  } else {
+    segments.push((0, end))
+    segments.push((start, columns - 1))
   }
   let row_count = row_end - row_start + 1
   if row_count < 1 {
@@ -270,34 +267,13 @@ pub fn geohash_cover(
   }
   let out : Array[String] = []
   for row in row_start..<=row_end {
-    let lat = -90.0 + (row.to_double() + 0.5) * height
     for segment in segments {
       for column in segment.0..<=segment.1 {
-        let lng = -180.0 + (column.to_double() + 0.5) * width
-        match LatLng::new(lat, lng) {
-          None => return None
-          Some(center) =>
-            match geohash_encode(center, precision) {
-              None => return None
-              Some(code) => out.push(code)
-            }
-        }
+        out.push(geohash_from_indices(row, column, lat_bits, lng_bits))
       }
     }
   }
   Some(out)
-}
-
-///|
-/// Clamp an integer into `[low, high]`.
-fn clamp_int(value : Int32, low : Int32, high : Int32) -> Int32 {
-  if value < low {
-    low
-  } else if value > high {
-    high
-  } else {
-    value
-  }
 }
 
 ///|

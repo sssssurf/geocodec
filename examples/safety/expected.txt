@@ -13,3 +13,8 @@ text_pluscode: 6F9952W3+C6222
 date_line_alias: true
 DMS_seconds_positive: true
 unique_cover_budget: true
+explicit_geohash_target: geohash dr
+geohash_contains_source: true
+north_pole_bound: true
+out_of_range_decimal_rejected: true
+split_boundary_cover: 7z

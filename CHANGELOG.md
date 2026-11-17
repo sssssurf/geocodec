@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-11-17
+
+- Preserve the requested grid type even when the code matches two formats.
+  Add `describe_cell(code, format)` for explicit format selection.
+- Decode both Plus Code edges from integer grid endpoints. Use the same split
+  comparisons for Geohash encoding and covering, including the date-line key.
+- Validate RFC 5870 decimal coordinate limits before rounding. Preserve exact
+  point coordinates and finite large bounds in generated geo URIs.
+
 ## [0.7.0] - 2026-11-09
 
 - Use correctly rounded text conversion and exercise real decimal/geo URI entry

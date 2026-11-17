@@ -312,10 +312,12 @@ pub fn pluscode_bounds(code : String) -> BoundingBox? {
     }
     i = i + 2
   }
-  let mut lat_precision = place.to_double() / OLC_PAIR_PRECISION.to_double()
-  let mut lng_precision = lat_precision
-  let mut grid_lat = 0L
-  let mut grid_lng = 0L
+  // Decode both edges from the same integer grid. Adding a floating cell size
+  // to a rounded lower edge can overshoot 90 or wrap the east edge past 180.
+  let mut lat = normal_lat * 3125L
+  let mut lng = normal_lng * 1024L
+  let mut step_lat = place * 3125L
+  let mut step_lng = place * 1024L
   if chars.length() > 10 {
     // The place values always start at the finest pair (5^4 and 4^4) and
     // divide once per grid character, regardless of how many are present.
@@ -326,28 +328,25 @@ pub fn pluscode_bounds(code : String) -> BoundingBox? {
       let value = index_of(alphabet, chars[j])
       let row = value / 4
       let col = value % 4
-      grid_lat = grid_lat + row.to_int64() * row_place
-      grid_lng = grid_lng + col.to_int64() * col_place
+      lat = lat + row.to_int64() * row_place
+      lng = lng + col.to_int64() * col_place
       if j < chars.length() - 1 {
         row_place = row_place / 5L
         col_place = col_place / 4L
       }
       j = j + 1
     }
-    lat_precision = row_place.to_double() / OLC_FINAL_LAT_PRECISION.to_double()
-    lng_precision = col_place.to_double() / OLC_FINAL_LNG_PRECISION.to_double()
+    step_lat = row_place
+    step_lng = col_place
   }
-  let lat = round_to(
-    normal_lat.to_double() / OLC_PAIR_PRECISION.to_double() +
-    grid_lat.to_double() / OLC_FINAL_LAT_PRECISION.to_double(),
-    14,
+  let lat_scale = OLC_FINAL_LAT_PRECISION.to_double()
+  let lng_scale = OLC_FINAL_LNG_PRECISION.to_double()
+  BoundingBox::new(
+    lat.to_double() / lat_scale,
+    lng.to_double() / lng_scale,
+    (lat + step_lat).to_double() / lat_scale,
+    (lng + step_lng).to_double() / lng_scale,
   )
-  let lng = round_to(
-    normal_lng.to_double() / OLC_PAIR_PRECISION.to_double() +
-    grid_lng.to_double() / OLC_FINAL_LNG_PRECISION.to_double(),
-    14,
-  )
-  BoundingBox::new(lat, lng, lat + lat_precision, lng + lng_precision)
 }
 
 ///|

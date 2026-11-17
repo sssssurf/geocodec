@@ -1,11 +1,11 @@
 // geocodec: location codes and coordinate notation for MoonBit.
 //
 // The module has no runtime dependencies beyond the MoonBit core library and
-// compiles to wasm, wasm-gc and js. See README.md for the supported standards.
+// compiles to js, wasm, wasm-gc and native. See README.md for supported standards.
 
 name = "sssssurf/geocodec"
 
-version = "0.7.0"
+version = "0.8.0"
 
 readme = "README.mbt.md"
 

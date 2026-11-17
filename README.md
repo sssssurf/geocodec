@@ -1,6 +1,8 @@
 # geocodec
 
-Current audit release: **0.7.0**, 2026-11-09. See [full audit findings](docs/完整复核.md) for newly reproduced defects, fixes and validation coverage. Formal acceptance has not been granted.
+Version **0.8.0** keeps the selected grid type through conversion, decodes polar
+Plus Code bounds from integer endpoints, and aligns Geohash coverage with
+encoding at cell edges. See the [November 17 review](docs/完整复核.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -119,8 +121,9 @@ in [docs/初审补充说明.md](docs/初审补充说明.md).
 moon add sssssurf/geocodec
 ```
 
-`moon.mod` declares no dependencies. The imports are `moonbitlang/core/math`,
-which ships with the toolchain.
+`moon.mod` declares no third-party dependencies. Core imports ship with MoonBit.
+In a checkout of this repository, run `moon run --target js examples/safety`
+to exercise the public API and the review cases.
 
 ## Library examples
 
@@ -134,9 +137,12 @@ let neighbours = @geocodec.geohash_neighbors("ezs42").unwrap() // 8 cells
 let nearby = @geocodec.geohash_adjacent("ezs42", 1, -1).unwrap()
 ```
 
-`geohash_cover` is the indexing primitive: give it a box, a precision and a
-maximum number of cells, and it returns every cell that meets the box, or
-`None` rather than an unbounded list.
+`geohash_cover` returns the keys that points in the box can encode to at the
+requested precision, with a limit on the number of distinct cells. The same
+split rule governs `geohash_encode`. A box ending at `180` includes the key for
+the shared `-180` meridian. Use `describe_cell(code, GeoHash)` when the grid is
+known. An ambiguous bare string such as `dr` is interpreted as Maidenhead by
+automatic detection.
 
 ```moonbit
 let beijing = @geocodec.BoundingBox::new(39.90, 116.40, 39.91, 116.41).unwrap()
@@ -213,8 +219,8 @@ point: 47.365562, 8.524938
 dms: 47°21′56.02″N 8°31′29.78″E
 region: 47.365500,8.524875,47.365625,8.525000
 resolution_m: 13.822
-uncertainty_m: 8.431896801848
-cell_radius_m: 8.431896801848
+uncertainty_m: 8.431896802176563
+cell_radius_m: 8.431896802176563
 uncertainty_known: true
 area_m2: 130.268
 altitude_m: (none)
@@ -244,7 +250,7 @@ For scripts and AI agents, `json` emits one line with the same model:
 
 ```text
 $ moon run --target js cmd/main -- json "8FVC9G8F+6X"
-{"format":"plus-code","kind":"cell","lat":47.365562499999996,"lng":8.5249375,"south":47.3655,"west":8.524875,"north":47.365624999999994,"east":8.525,"resolution_m":13.821749999673159,"uncertainty_m":8.431896801848,"cell_radius_m":8.431896801848,"uncertainty_known":true,"area_m2":130.26838797871247,"altitude_m":null,"crs":"wgs84","raw":"8FVC9G8F+6X","as_geouri":"geo:47.3655625,8.5249375;u=8.433"}
+{"format":"plus-code","kind":"cell","lat":47.365562499999996,"lng":8.5249375,"south":47.3655,"west":8.524875,"north":47.365625,"east":8.525,"resolution_m":13.821750000458835,"uncertainty_m":8.431896802176563,"cell_radius_m":8.431896802176563,"uncertainty_known":true,"area_m2":130.26838798611738,"altitude_m":null,"crs":"wgs84","raw":"8FVC9G8F+6X","as_geouri":"geo:47.3655625,8.5249375;u=8.433"}
 ```
 
 ## Examples and benchmarks
@@ -344,10 +350,10 @@ the formulas come from the public specifications listed below.
 
 ```text
 $ moon test --target js
-Total tests: 850, passed: 850, failed: 0.
+Total tests: 856, passed: 856, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 850, passed: 850, failed: 0.
+Total tests: 856, passed: 856, failed: 0.
 ```
 
 The suite is in five layers:
@@ -365,9 +371,9 @@ The suite is in five layers:
 5. **Robustness.** Garbage strings, non-ASCII text, 10,000-character input and
    extreme numbers go through every parser without a panic.
 
-The October resubmission is tested with moonc 0.10.17. Modified source is
-formatted with that toolchain. CI gates on builds, tests, examples and verified
-command snapshots; formatter changes in older untouched files are not a gate.
+The November 17 update uses `moonc v0.10.20+65efd5b93`. CI checks, builds and
+tests `js`, `wasm`, `wasm-gc` and `native`, and verifies the example outputs.
+Native builds require a C compiler.
 
 ## Repository layout
 

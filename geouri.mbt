@@ -29,19 +29,13 @@ pub fn geouri_parse(input : String) -> GeoUri? {
   if coords.length() < 2 || coords.length() > 3 {
     return None
   }
-  let lat = match parse_decimal(coords[0]) {
+  let lat = match geo_coordinate(coords[0], 90, 2) {
     None => return None
     Some(v) => v
   }
-  let lng = match parse_decimal(coords[1]) {
+  let lng = match geo_coordinate(coords[1], 180, 3) {
     None => return None
     Some(v) => v
-  }
-  if !geo_number(coords[0], true) ||
-    !geo_number(coords[1], true) ||
-    lng < -180.0 ||
-    lng > 180.0 {
-    return None
   }
   let point = match LatLng::new(lat, lng) {
     None => return None
@@ -111,6 +105,37 @@ pub fn geouri_parse(input : String) -> GeoUri? {
     }
   }
   Some({ point, altitude, uncertainty, crs, raw: s, })
+}
+
+///|
+/// Check the WGS84 digit width and exact decimal limits before rounding to
+/// Double. A value just past 90 or 180 can otherwise round onto the limit.
+fn geo_coordinate(text : String, maximum : Int32, digits : Int32) -> Double? {
+  if !geo_number(text, true) {
+    return None
+  }
+  let mut whole = 0
+  let mut width = 0
+  let mut fraction = false
+  for c in text {
+    if c == '-' {
+      continue
+    }
+    if c == '.' {
+      fraction = true
+    } else if fraction {
+      if whole == maximum && c != '0' {
+        return None
+      }
+    } else {
+      width = width + 1
+      whole = whole * 10 + c.to_int() - '0'.to_int()
+      if width > digits || whole > maximum {
+        return None
+      }
+    }
+  }
+  parse_decimal(text)
 }
 
 ///|

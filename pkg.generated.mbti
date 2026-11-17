@@ -36,6 +36,8 @@ pub fn clamp_lat(Double) -> Double
 
 pub fn decimal_notation(Double) -> String
 
+pub fn describe_cell(String, LocationFormat) -> Location?
+
 pub fn describe_code(String) -> Location?
 
 pub fn digit_value(Char) -> Int32?
@@ -129,12 +131,13 @@ pub fn trim_fraction(String) -> String
 // Errors
 
 // Types and methods
+#derive(Eq)
 pub struct BoundingBox {
   south : Double
   west : Double
   north : Double
   east : Double
-} derive(Eq)
+}
 pub fn BoundingBox::center(Self) -> LatLng?
 pub fn BoundingBox::contains(Self, LatLng) -> Bool
 pub fn BoundingBox::crosses_antimeridian(Self) -> Bool
@@ -150,20 +153,22 @@ pub fn BoundingBox::to_text(Self, digits? : Int32) -> String
 pub fn BoundingBox::west(Self) -> Double
 pub fn BoundingBox::width(Self) -> Double
 
+#derive(Eq)
 pub struct GeoUri {
   point : LatLng
   altitude : Double?
   uncertainty : Double?
   crs : String?
   raw : String
-} derive(Eq)
+}
 pub fn GeoUri::equal(Self, Self) -> Bool
 pub fn GeoUri::not_equal(Self, Self) -> Bool
 
+#derive(Eq)
 pub struct LatLng {
   lat : Double
   lng : Double
-} derive(Eq)
+}
 pub fn LatLng::equal(Self, Self) -> Bool
 pub fn LatLng::lat(Self) -> Double
 pub fn LatLng::lng(Self) -> Double
@@ -171,6 +176,7 @@ pub fn LatLng::new(Double, Double) -> Self?
 pub fn LatLng::not_equal(Self, Self) -> Bool
 pub fn LatLng::to_text(Self, digits? : Int32) -> String
 
+#derive(Eq)
 pub struct Location {
   format : LocationFormat
   kind : LocationKind
@@ -183,7 +189,7 @@ pub struct Location {
   altitude_m : Double?
   crs : String?
   raw : String
-} derive(Eq)
+}
 pub fn Location::bounds(Self) -> BoundingBox
 pub fn Location::center(Self) -> LatLng
 pub fn Location::contains(Self, Self) -> Bool
@@ -206,6 +212,7 @@ pub struct LocationConversion {
   uncertainty_bound_m : Double?
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LocationFormat {
   GeoUri
   PlusCode
@@ -213,7 +220,7 @@ pub(all) enum LocationFormat {
   GeoHash
   Decimal
   Dms
-} derive(Eq, @debug.Debug)
+}
 pub fn LocationFormat::equal(Self, Self) -> Bool
 pub fn LocationFormat::name(Self) -> String
 pub fn LocationFormat::not_equal(Self, Self) -> Bool
@@ -222,10 +229,11 @@ pub fn LocationFormat::to_repr(Self) -> @debug.Repr
 pub fn LocationFormat::to_string(Self) -> String
 pub impl Show for LocationFormat
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LocationKind {
   Cell
   Point
-} derive(Eq, @debug.Debug)
+}
 pub fn LocationKind::equal(Self, Self) -> Bool
 pub fn LocationKind::not_equal(Self, Self) -> Bool
 pub fn LocationKind::output(Self, &Logger) -> Unit

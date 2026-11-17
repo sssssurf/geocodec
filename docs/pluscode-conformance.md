@@ -109,3 +109,11 @@ same302 encoding blocks now also assert278 applicable decimal text paths and
 256 valid geo URI paths. Core/string correctly rounded conversion replaces the
 hand-accumulated fractional parser. These are extra entry assertions, not766
 new independent vectors. See 完整复核.md for additional geometry/budget fixes.
+
+## November 17 polar decoding audit (0.8.0)
+
+The 11-digit polar code `C2X2X2X2+X2R` could encode but fail to decode. Adding a
+floating cell size to the rounded lower edge pushed the upper latitude past 90.
+Both endpoints now come from integer grid indices, with a single division per
+endpoint. Tests cover the north pole and both sides of the antimeridian at every
+supported precision, and all 766 upstream fixtures still run unchanged.

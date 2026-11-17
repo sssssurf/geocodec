@@ -67,14 +67,15 @@ fn cell_location(
   let width_m = bounds.width() * 111320.0 * @math.cos(to_radians(point.lat()))
   let height_m = bounds.height() * 110574.0
   let resolution = if width_m > height_m { width_m } else { height_m }
+  let radius = cell_radius_bound(bounds)
   Some({
     format,
     kind: Cell,
     point,
     region: bounds,
     resolution_m: resolution,
-    uncertainty_m: Some(cell_radius_bound(bounds)),
-    cell_radius_m: Some(cell_radius_bound(bounds)),
+    uncertainty_m: Some(radius),
+    cell_radius_m: Some(radius),
     area_m2: width_m * height_m,
     altitude_m: None,
     crs: None,
@@ -219,7 +220,7 @@ pub fn Location::to_cell(
   match code {
     None => None
     Some(text) => {
-      let target = match describe_code(text) {
+      let target = match describe_cell(text, format) {
         None => return None
         Some(v) => v
       }
@@ -293,10 +294,11 @@ pub fn Location::to_geouri(self : Location) -> String {
   if self.format == GeoUri {
     return self.raw
   }
-  let mut out = "geo:" +
-    trim_fraction(format_fixed(self.point.lat(), 9)) +
-    "," +
-    trim_fraction(format_fixed(self.point.lng(), 9))
+  let large_bound = self.uncertainty_m is Some(u) && u >= 1.0e12
+  let exact_center = self.is_point() || large_bound
+  let lat = render_uri_coordinate(self.point.lat(), exact_center)
+  let lng = render_uri_coordinate(self.point.lng(), exact_center)
+  let mut out = "geo:" + lat + "," + lng
   match self.altitude_m {
     None => ()
     Some(v) => out = out + "," + trim_fraction(format_fixed(v, 3))
@@ -306,19 +308,26 @@ pub fn Location::to_geouri(self : Location) -> String {
     Some(v) => out = out + ";crs=" + v
   }
   if self.uncertainty_m is Some(u) {
-    // Round outward and include the displacement from coordinate rounding.
-    let radius = u + 0.0002 + u * 1.0e-12
-    if is_finite(radius) {
-      // Keep fixed-point integer conversion within range, even for huge u.
-      let rendered = if radius < 1.0e12 {
-        trim_fraction(format_fixed((radius * 1000.0).ceil() / 1000.0, 3))
-      } else {
-        decimal_notation(radius)
-      }
-      out = out + ";u=" + rendered
+    let rendered = if exact_center {
+      // There is no coordinate-rounding displacement to compensate for. At
+      // the finite-diameter limit, growing u could make the URI unreadable.
+      decimal_notation(u)
+    } else {
+      let radius = u + 0.0002 + u * 1.0e-12
+      trim_fraction(format_fixed((radius * 1000.0).ceil() / 1000.0, 3))
     }
+    out = out + ";u=" + rendered
   }
   out
+}
+
+///|
+fn render_uri_coordinate(value : Double, exact : Bool) -> String {
+  if exact {
+    decimal_notation(value)
+  } else {
+    trim_fraction(format_fixed(value, 9))
+  }
 }
 
 ///|
@@ -401,20 +410,31 @@ fn box_contains(outer : BoundingBox, inner : BoundingBox) -> Bool {
 }
 
 ///|
-/// Describe a Geohash, Plus Code or Maidenhead locator as a `Location`.
-pub fn describe_code(text : String) -> Location? {
+/// Describe a code using its declared grid format. Use this when the format is
+/// known: a string such as `dr` can be both a Geohash and a Maidenhead locator.
+pub fn describe_cell(text : String, format : LocationFormat) -> Location? {
   let s = trim_ascii(text)
-  match pluscode_bounds(s) {
-    Some(b) => return cell_location(PlusCode, s, b)
-    None => ()
+  let bounds = match format {
+    GeoHash => geohash_bounds(s)
+    PlusCode => pluscode_bounds(s)
+    Maidenhead => maidenhead_bounds(s)
+    _ => None
   }
-  match maidenhead_bounds(s) {
-    Some(b) => return cell_location(Maidenhead, s, b)
-    None => ()
+  match bounds {
+    Some(b) => cell_location(format, s, b)
+    None => None
   }
-  match geohash_bounds(s) {
-    Some(b) => return cell_location(GeoHash, s, b)
-    None => ()
+}
+
+///|
+/// Auto-detect a grid code. Plus Code takes precedence over Maidenhead, then
+/// Geohash. Use `describe_cell` when the input's format is already known.
+pub fn describe_code(text : String) -> Location? {
+  for format in [PlusCode, Maidenhead, GeoHash] {
+    match describe_cell(text, format) {
+      Some(cell) => return Some(cell)
+      None => ()
+    }
   }
   None
 }

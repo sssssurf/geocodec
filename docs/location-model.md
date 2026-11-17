@@ -110,3 +110,17 @@ represented. Unified Location rejects that input when2*u is nonfinite; a
 known-bound conversion that cannot keep finite propagated quantities rejects
 the whole conversion. It never changes a known bound to None merely on overflow.
 Date-line aliases are handled consistently in notation geometry queries.
+
+## 0.8.0 typed conversion and numeric limits
+
+- `describe_cell(code, format)` decodes the explicitly selected grid. Conversions
+  use that API internally. `describe_code` and `parse_location` still choose
+  Maidenhead before Geohash for bare strings accepted by both.
+- A WGS84 geo URI has one or two integral latitude digits and one to three
+  integral longitude digits. Bounds are checked on the decimal text before it
+  is rounded to Double. For example, `90.0000000000000001` is out of range.
+- A decimal or DMS point emits round-trippable coordinate text. Large finite
+  propagated bounds use round-trippable coordinates and u so the generated URI
+  stays within the unified model's finite-diameter limit.
+- Source altitude remains in the conversion record. Grid output describes
+  horizontal geometry, and its propagated bound is horizontal.

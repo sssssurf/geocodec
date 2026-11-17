@@ -46,6 +46,18 @@ assert.ok(!/as_geouri: .*;u=/.test(conversion));
 const known = cli('convert', 'geo:48.198634,16.371648;u=40', 'plus', '15');
 const targetBound = known.split('converted:')[1].match(/^uncertainty_m: ([\d.]+)/m);
 assert.ok(Number(targetBound?.[1]) >= 40);
+const collision = cli('convert', 'geo:40.77,-73.95;u=40', 'geohash', '2').split('converted:')[1];
+assert.match(collision, /^\s*format: geohash\n/);
+assert.match(collision, /^region: 39\.375000,-78\.750000,45\.000000,-67\.500000$/m);
+assert.match(collision, /^raw: dr$/m);
+const pole = JSON.parse(cli('json', 'C2X2X2X2+X2R'));
+assert.equal(pole.north, 90);
+assert.equal(pole.west, -180);
+for (const uri of ['geo:090,0', 'geo:90.0000000000000001,0', 'geo:0,180.0000000000000001']) {
+  assert.ok(JSON.parse(cli('json', uri)).error);
+}
+const decimal = JSON.parse(cli('json', '1.123456789123,2.123456789123'));
+assert.equal(decimal.as_geouri, 'geo:1.123456789123,2.123456789123');
 const example = run(['run', '--target', 'js', 'examples/safety']);
 assert.equal(example, fs.readFileSync(path.join(root, 'examples/safety/expected.txt'), 'utf8').trim());
 
@@ -74,6 +86,8 @@ for (const forged of [
 fs.writeFileSync(path.join(consumer, 'main.mbt'), valid);
 const report = { status: 'passed', checks: ['CLI null versus zero', 'tiny positive u and coordinate precision',
   'unsupported CRS in JSON/geouri', 'unknown and known conversion bounds',
+  'typed Geohash conversion and exact polar bounds', 'WGS84 decimal limits before rounding',
+  'decimal point keeps its coordinates in geo URI',
   'public safety example', 'external Location and GeoUri forgery rejected'],
   date: new Date().toISOString() };
 fs.writeFileSync(path.join(directory, 'report.json'), JSON.stringify(report, null, 2) + '\n');

@@ -16,7 +16,7 @@ node scripts/check-semantics.mjs
 node scripts/gen-olc-tests.mjs --check
 ```
 
-850 test blocks. Actual target results are recorded in docs/verification-results.json.
+856 test blocks. Actual target results are recorded in docs/verification-results.json.
 
 The snapshots below are checked by scripts/check-docs.mjs; --update refreshes
 them from actual commands, never manually invented values.
@@ -29,8 +29,8 @@ point: 47.365562, 8.524938
 dms: 47°21′56.02″N 8°31′29.78″E
 region: 47.365500,8.524875,47.365625,8.525000
 resolution_m: 13.822
-uncertainty_m: 8.431896801848
-cell_radius_m: 8.431896801848
+uncertainty_m: 8.431896802176563
+cell_radius_m: 8.431896802176563
 uncertainty_known: true
 area_m2: 130.268
 altitude_m: (none)
@@ -64,7 +64,7 @@ dms: 48°11′55.27″N 16°22′18.08″E
 region: 48.198625,16.371625,48.198750,16.371750
 resolution_m: 13.822
 uncertainty_m: 47.42825996046298
-cell_radius_m: 8.38996791079724
+cell_radius_m: 8.389967910723888
 uncertainty_known: true
 area_m2: 128.197
 altitude_m: (none)
@@ -153,6 +153,11 @@ text_pluscode: 6F9952W3+C6222
 date_line_alias: true
 DMS_seconds_positive: true
 unique_cover_budget: true
+explicit_geohash_target: geohash dr
+geohash_contains_source: true
+north_pole_bound: true
+out_of_range_decimal_rejected: true
+split_boundary_cover: 7z
 ```
 
 Unknown accuracy also remains unknown after quantisation:

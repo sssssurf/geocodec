@@ -23,8 +23,11 @@ jobs:
       - name: Toolchain
         run: moon version --all
 
-      - name: Check
-        run: moon check
+      - name: Check (js)
+        run: moon check --target js
+
+      - name: Build (js)
+        run: moon build --target js
 
       - name: Pinned official OLC corpus is unchanged and generated tests are current
         run: node scripts/gen-olc-tests.mjs --check
@@ -74,6 +77,9 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Check (${{ matrix.target }})
+        run: moon check --target ${{ matrix.target }}
 
       - name: Build (${{ matrix.target }})
         run: moon build --target ${{ matrix.target }}

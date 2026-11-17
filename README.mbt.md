@@ -1,6 +1,8 @@
 # geocodec
 
-Current audit release: **0.7.0**, 2026-11-09. See [full audit findings](docs/完整复核.md) for newly reproduced defects, fixes and validation coverage. Formal acceptance has not been granted.
+Version **0.8.0** keeps the selected grid type through conversion, decodes polar
+Plus Code bounds from integer endpoints, and aligns Geohash coverage with
+encoding at cell edges. See the [November 17 review](docs/完整复核.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -43,16 +45,25 @@ let p = @geocodec.LatLng::new(39.9042, 116.4074).unwrap()
 
 Plus `LatLng`, `BoundingBox` (antimeridian aware), the `Location` model
 (`kind`, `region`, `resolution_m`, `uncertainty_m`, `area_m2`, `raw`),
-`parse_location`, `parse_codes` for free text, `describe_code` for cell codes,
+`parse_location`, `parse_codes` for free text, `describe_code` for automatic
+grid detection and `describe_cell(code, format)` when the grid is known,
 `Location::to_geouri` for a bounded cell→point conversion,
 `Location::to_cell` for explicit point→cell quantisation, and `geohash_cover`
 for box coverage.
 
 ## Install and run
 
+Add the library from your MoonBit project's root:
+
 ```bash
 moon add sssssurf/geocodec
+```
+
+In a checkout of this repository, run the CLI and public API example:
+
+```bash
 moon run --target js cmd/main -- demo
+moon run --target js examples/safety
 ```
 
 The CLI has the subcommands `parse`, `geohash`, `plus`, `maidenhead`, `bbox`,
@@ -86,6 +97,9 @@ this state into the target, including chained conversions. `uncertainty_known()`
 is derived from the optional bound; `uncertainty_bounds()` returns None when
 no physical-position envelope is known.
 
+Use `describe_cell("dr", @geocodec.GeoHash)` for a known Geohash. Bare `dr`
+also matches Maidenhead, which takes precedence in automatic detection.
+
 `to_geouri` on a decoded cell emits a covering radius rounded outwards.
 Converted locations use the propagated bound and omit u when accuracy is unknown. It loses rectangle shape. Point geo URIs retain their
 original text, including explicit u=0 and input precision. Unsupported CRSs are
@@ -105,11 +119,11 @@ operations; those belong to separate projection/geodesy layers.
 
 ## Tests
 
-850 test blocks: published vectors, round-trips at every precision, deterministic
+856 test blocks: published vectors, round-trips at every precision, deterministic
 property tests, cover checks, unified-model conversion checks and a robustness
-pass over malformed input. `moon test` passes on `js` and `wasm-gc`; CI also
-builds `wasm` and `native`, runs `examples/basic`, the CLI smoke tests and
-`moon bench`.
+pass over malformed input. CI checks, builds and tests `js`, `wasm`, `wasm-gc`
+and `native`. Native builds require a C compiler. CI also runs the examples,
+CLI checks and `moon bench`.
 
 ## License
 
