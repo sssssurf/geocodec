@@ -1,8 +1,8 @@
 # geocodec
 
-Version **0.8.0** keeps the selected grid type through conversion, decodes polar
-Plus Code bounds from integer endpoints, and aligns Geohash coverage with
-encoding at cell edges. See the [November 17 review](docs/完整复核.md).
+Version **0.9.0** fixes ten-character Maidenhead subdivisions and polar bounds.
+All supported locator lengths are checked against independently recorded
+rectangles. See the [November acceptance record](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -119,11 +119,16 @@ operations; those belong to separate projection/geodesy layers.
 
 ## Tests
 
-856 test blocks: published vectors, round-trips at every precision, deterministic
+864 test blocks: published vectors, round-trips at every precision, deterministic
 property tests, cover checks, unified-model conversion checks and a robustness
 pass over malformed input. CI checks, builds and tests `js`, `wasm`, `wasm-gc`
 and `native`. Native builds require a C compiler. CI also runs the examples,
 CLI checks and `moon bench`.
+
+The IARU 2017 ten-character Maidenhead subdivision is 24 by 24. Version 0.8.0
+used an incorrect final cell size. Re-encode affected ten-character locators
+from their original coordinates when migrating to 0.9.0. Shorter locators retain
+the same subdivision scheme.
 
 ## License
 

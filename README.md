@@ -1,8 +1,8 @@
 # geocodec
 
-Version **0.8.0** keeps the selected grid type through conversion, decodes polar
-Plus Code bounds from integer endpoints, and aligns Geohash coverage with
-encoding at cell edges. See the [November 17 review](docs/完整复核.md).
+Version **0.9.0** fixes ten-character Maidenhead subdivisions and polar bounds.
+All supported locator lengths are checked against independently recorded
+rectangles. See the [November acceptance record](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -350,10 +350,10 @@ the formulas come from the public specifications listed below.
 
 ```text
 $ moon test --target js
-Total tests: 856, passed: 856, failed: 0.
+Total tests: 864, passed: 864, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 856, passed: 856, failed: 0.
+Total tests: 864, passed: 864, failed: 0.
 ```
 
 The suite is in five layers:
@@ -371,7 +371,7 @@ The suite is in five layers:
 5. **Robustness.** Garbage strings, non-ASCII text, 10,000-character input and
    extreme numbers go through every parser without a panic.
 
-The November 17 update uses `moonc v0.10.20+65efd5b93`. CI checks, builds and
+The November 18 update uses `moonc v0.10.21+06da1ed44`. CI checks, builds and
 tests `js`, `wasm`, `wasm-gc` and `native`, and verifies the example outputs.
 Native builds require a C compiler.
 

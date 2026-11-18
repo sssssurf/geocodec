@@ -15,4 +15,13 @@ The library does not call JavaScript, Python, BigInt or a network service.
 
 Other algorithm references are the RFC 5870 geo URI specification, the geohash
 description and the IARU Maidenhead scheme. No third-party runtime package or
-implementation is vendored. See LICENSE and docs/pluscode-conformance.md.
+implementation is used by the runtime. See LICENSE and docs/pluscode-conformance.md.
+
+The development-only converters under data/maidenhead/reference_*.py are
+unmodified space-physics/maidenhead sources at commit
+b074ba344cdedbac7923332402ea02abc15dafc7. Copyright (c) 2018 SciVision, Inc.,
+licensed under MIT. The full license is in data/maidenhead/LICENSE.txt.
+Their independently recorded bounds and encodings are checked offline by CI.
+The source hashes, bounded comparison scope and all recorded outputs are in
+data/maidenhead/reference.json. These Python files are used only when rebuilding
+reference data. The MoonBit library has no Python runtime dependency.

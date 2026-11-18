@@ -12,8 +12,8 @@ test "decimal integer quantization handles signs fractions and exponents exactly
       (-1.0e-200, -1L),
       (90.0, 2250000000L),
     ] {
-    assert_eq(olc_decimal_floor(value, 25000000L), expected)
+    assert_eq(decimal_grid_floor(value, 25000000L), expected)
   }
-  assert_eq(olc_decimal_floor(129.7, 8192000L), 1062502400L)
-  assert_eq(olc_decimal_floor(-64.23, 8192000L), -526172160L)
+  assert_eq(decimal_grid_floor(129.7, 8192000L), 1062502400L)
+  assert_eq(decimal_grid_floor(-64.23, 8192000L), -526172160L)
 }

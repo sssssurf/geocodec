@@ -190,3 +190,36 @@ pub fn hemisphere_suffix(value : Double, is_lat : Bool) -> String {
     "E"
   }
 }
+
+///|
+/// Floor the shortest decimal spelling times a positive integer scale exactly.
+/// Work from the least significant fractional digit, carrying in base ten.
+/// Each intermediate is below 10*scale; no BigInt, floating multiplication,
+/// overflow, decimal-place truncation or global boundary epsilon is needed.
+fn decimal_grid_floor(value : Double, scale : Int64) -> Int64 {
+  let cs = chars_of(decimal_notation(value))
+  let negative = cs[0] == '-'
+  let mut begin = if negative { 1 } else { 0 }
+  let mut whole = 0L
+  while begin < cs.length() && cs[begin] != '.' {
+    whole = whole * 10L + (cs[begin].to_int() - 48).to_int64()
+    begin = begin + 1
+  }
+  let mut carry = 0L
+  let mut remainder = false
+  let mut i = cs.length()
+  while i > begin + 1 {
+    i = i - 1
+    let product = (cs[i].to_int() - 48).to_int64() * scale + carry
+    if product % 10L != 0L {
+      remainder = true
+    }
+    carry = product / 10L
+  }
+  let magnitude = whole * scale + carry
+  if negative {
+    -magnitude - (if remainder { 1L } else { 0L })
+  } else {
+    magnitude
+  }
+}

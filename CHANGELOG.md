@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-11-18
+
+- Correct the fifth Maidenhead pair to 24 subdivisions, replacing the incorrect
+  ten-character cell size. Re-encode stored ten-character codes from coordinates.
+- Use integer mixed-radix endpoints to keep polar bounds and parent prefixes
+  consistent. Share exact decimal quantization with Plus Codes.
+- Add pinned MIT-licensed development references, 165 independent rectangles,
+  24 encoding comparisons, boundary regression and public consumer checks.
+
 ## [0.8.0] - 2026-11-17
 
 - Preserve the requested grid type even when the code matches two formats.

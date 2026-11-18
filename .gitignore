@@ -6,3 +6,4 @@ _build/
 *.wasm.map
 *.o
 *.exe
+__pycache__/

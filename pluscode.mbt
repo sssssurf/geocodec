@@ -119,7 +119,7 @@ pub fn pluscode_encode(point : LatLng, code_length~ : Int32 = 10) -> String? {
 /// Turn a latitude into the OLC integer grid, clamping to the legal range.
 fn olc_lat_integer(lat : Double) -> Int64 {
   let limit = OLC_LAT_OFFSET * 2L
-  let mut v = olc_decimal_floor(lat, OLC_FINAL_LAT_PRECISION) + OLC_LAT_OFFSET
+  let mut v = decimal_grid_floor(lat, OLC_FINAL_LAT_PRECISION) + OLC_LAT_OFFSET
   if v < 0L {
     v = 0L
   } else if v >= limit {
@@ -131,42 +131,9 @@ fn olc_lat_integer(lat : Double) -> Int64 {
 ///|
 /// Turn a longitude into the OLC integer grid, wrapping around the date line.
 fn olc_lng_integer(lng : Double) -> Int64 {
-  let mut v = olc_decimal_floor(lng, OLC_FINAL_LNG_PRECISION) + OLC_LNG_OFFSET
+  let mut v = decimal_grid_floor(lng, OLC_FINAL_LNG_PRECISION) + OLC_LNG_OFFSET
   v = (v % OLC_LNG_RANGE + OLC_LNG_RANGE) % OLC_LNG_RANGE
   v
-}
-
-///|
-/// Floor the shortest decimal spelling times a positive integer scale exactly.
-/// Work from the least significant fractional digit, carrying in base ten.
-/// Each intermediate is below 10*scale; no BigInt, floating multiplication,
-/// overflow, decimal-place truncation or global boundary epsilon is needed.
-fn olc_decimal_floor(value : Double, scale : Int64) -> Int64 {
-  let cs = chars_of(decimal_notation(value))
-  let negative = cs[0] == '-'
-  let mut begin = if negative { 1 } else { 0 }
-  let mut whole = 0L
-  while begin < cs.length() && cs[begin] != '.' {
-    whole = whole * 10L + (cs[begin].to_int() - 48).to_int64()
-    begin = begin + 1
-  }
-  let mut carry = 0L
-  let mut remainder = false
-  let mut i = cs.length()
-  while i > begin + 1 {
-    i = i - 1
-    let product = (cs[i].to_int() - 48).to_int64() * scale + carry
-    if product % 10L != 0L {
-      remainder = true
-    }
-    carry = product / 10L
-  }
-  let magnitude = whole * scale + carry
-  if negative {
-    -magnitude - (if remainder { 1L } else { 0L })
-  } else {
-    magnitude
-  }
 }
 
 ///|

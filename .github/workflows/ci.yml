@@ -32,6 +32,9 @@ jobs:
       - name: Pinned official OLC corpus is unchanged and generated tests are current
         run: node scripts/gen-olc-tests.mjs --check
 
+      - name: Pinned Maidenhead reference and generated checks
+        run: node scripts/gen-maidenhead-tests.mjs --check
+
       - name: Test (js)
         run: moon test --target js
 
@@ -86,3 +89,9 @@ jobs:
 
       - name: Test (${{ matrix.target }})
         run: moon test --target ${{ matrix.target }}
+
+      - name: Public API example (native)
+        if: matrix.target == 'native'
+        run: |
+          moon run --target native examples/safety > _build/native-safety.txt
+          diff -u examples/safety/expected.txt _build/native-safety.txt

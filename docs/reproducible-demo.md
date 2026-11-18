@@ -1,6 +1,6 @@
 # Reproducible review evidence
 
-Verified on 2026-11-07 with moon 0.1.20261023 and moonc 0.10.17.
+November verification uses moon 0.1.20261117 and moonc v0.10.21+06da1ed44.
 Windows runs js/wasm/wasm-gc; native is tested in WSL Ubuntu 24.04 with GCC.
 
 Run from the repository root:
@@ -14,9 +14,10 @@ moon test --target native
 node scripts/check-docs.mjs
 node scripts/check-semantics.mjs
 node scripts/gen-olc-tests.mjs --check
+node scripts/gen-maidenhead-tests.mjs --check
 ```
 
-856 test blocks. Actual target results are recorded in docs/verification-results.json.
+864 test blocks. Actual target results are recorded in docs/verification-results.json.
 
 The snapshots below are checked by scripts/check-docs.mjs; --update refreshes
 them from actual commands, never manually invented values.
@@ -158,6 +159,8 @@ geohash_contains_source: true
 north_pole_bound: true
 out_of_range_decimal_rejected: true
 split_boundary_cover: 7z
+maidenhead_10: IO91WM41PS
+maidenhead_pole: true
 ```
 
 Unknown accuracy also remains unknown after quantisation:

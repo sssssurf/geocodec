@@ -1,45 +1,6 @@
 {
-  "date": "2026-11-17T00:56:19.964Z",
   "module": "sssssurf/geocodec",
-  "version": "0.8.0",
-  "source": "Mooncakes registry dependency in a separate module; no local path override",
-  "status": "passed",
-  "resolvedVersion": "0.8.0",
-  "output": [
-    "unknown_is_none: true",
-    "chained_unknown_is_none: true",
-    "chained_URI_omits_u: true",
-    "explicit_zero: true",
-    "unknown_CRS_rejected: true",
-    "tiny_u_preserved: true",
-    "fine_grid_keeps_40m_bound: true",
-    "grid_radius_below_1cm: true",
-    "plus_boundary: 8QGFJP22+",
-    "plus_west_neighbor: 8QGFJM2X+",
-    "plus_south_neighbor: 8QGFHPX2+",
-    "text_pluscode: 6F9952W3+C6222",
-    "date_line_alias: true",
-    "DMS_seconds_positive: true",
-    "unique_cover_budget: true",
-    "explicit_geohash_target: geohash dr",
-    "geohash_contains_source: true",
-    "north_pole_bound: true",
-    "out_of_range_decimal_rejected: true",
-    "split_boundary_cover: 7z"
-  ],
-  "installedDependency": {
-    "name": "sssssurf/geocodec",
-    "version": "0.8.0",
-    "source": {
-      "kind": "registry"
-    },
-    "workspace_member": false
-  },
-  "archiveSha256": "ec925571bb300e4abb3495fca58fddcdd36881b9561db81e511345a7f72416a7",
-  "registryChecksumMatches": true,
-  "sourceFilesCompared": 37,
-  "compiledSourceSha256": "7943601ae3a4edea0f156960721f9483ab2bf0d4e7d3fe2b5f6b126641d848e0",
-  "releaseCodeCommit": "b086025f35de3b7f775ea679efb16f33035120a8",
-  "releaseCodeCi": "https://github.com/sssssurf/geocodec/actions/runs/43990799985",
-  "releaseCodeCiStatus": "success"
+  "version": "0.9.0",
+  "status": "pending final validation and publication",
+  "note": "Previous release evidence is archived under docs/history."
 }

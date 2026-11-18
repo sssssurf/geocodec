@@ -1,127 +1,65 @@
-// Maidenhead locators (also called QTH locators): alternating letter and
-// digit pairs that divide the world into fields, squares, subsquares and
-// extended squares. Amateur radio uses four or six characters most often;
-// eight and ten are supported here as well.
+// Maidenhead locators use successive radices 18, 10, 24, 10, 24. Keep both
+// axes on the finest supported integer grid so adjacent resolutions nest.
 
 ///|
-/// Encode a point as a Maidenhead locator. `precision` is the number of
-/// characters and must be even, from 2 to 10.
-pub fn maidenhead_encode(point : LatLng, precision? : Int = 6) -> String? {
+let maidenhead_weights : Array[Int64] = [57600L, 5760L, 240L, 24L, 1L]
+
+///|
+/// Encode two to ten characters. The fifth pair subdivides its parent into
+/// 24 by 24 cells, following the IARU Region 1 2017 recommendation.
+pub fn maidenhead_encode(point : LatLng, precision~ : Int32 = 6) -> String? {
   if precision < 2 || precision > 10 || precision % 2 == 1 {
     return None
   }
-  let lng_widths : Array[Double] = [
-    20.0,
-    2.0,
-    2.0 / 24.0,
-    2.0 / 240.0,
-    2.0 / 2400.0,
-  ]
-  let lat_widths : Array[Double] = [
-    10.0,
-    1.0,
-    1.0 / 24.0,
-    1.0 / 240.0,
-    1.0 / 2400.0,
-  ]
-  let mut lng = point.lng() + 180.0
-  let mut lat = point.lat() + 90.0
-  let out : Array[Char] = []
-  let pairs = precision / 2
-  for pair in 0..<pairs {
-    let lng_index = clamp_index(
-      (lng / lng_widths[pair]).floor().to_int(),
-      if pair == 0 {
-        17
-      } else if pair % 2 == 0 {
-        23
-      } else {
-        9
-      },
-    )
-    let lat_index = clamp_index(
-      (lat / lat_widths[pair]).floor().to_int(),
-      if pair == 0 {
-        17
-      } else if pair % 2 == 0 {
-        23
-      } else {
-        9
-      },
-    )
-    if pair % 2 == 0 {
-      out.push(('A'.to_int() + lng_index).unsafe_to_char())
-      out.push(('A'.to_int() + lat_index).unsafe_to_char())
-    } else {
-      out.push(('0'.to_int() + lng_index).unsafe_to_char())
-      out.push(('0'.to_int() + lat_index).unsafe_to_char())
-    }
-    lng = lng - lng_index.to_double() * lng_widths[pair]
-    lat = lat - lat_index.to_double() * lat_widths[pair]
+  let mut lon = decimal_grid_floor(point.lng(), 2880L) + 518400L
+  let mut lat = decimal_grid_floor(point.lat(), 5760L) + 518400L
+  // The north pole is represented by the final latitude row. Longitudes are
+  // already canonicalized to [-180, 180) by LatLng's constructor.
+  if lat >= 1036800L {
+    lat = 1036799L
   }
-  Some(string_of(out))
+  let out = StringBuilder()
+  for pair in 0..<(precision / 2) {
+    let weight = maidenhead_weights[pair]
+    let base = if pair % 2 == 0 { 'A'.to_int() } else { '0'.to_int() }
+    out.write_char((base + (lon / weight).to_int()).unsafe_to_char())
+    out.write_char((base + (lat / weight).to_int()).unsafe_to_char())
+    lon = lon % weight
+    lat = lat % weight
+  }
+  Some(out.to_string())
 }
 
 ///|
-/// The bounding box a Maidenhead locator denotes.
+/// The exact grid rectangle for a two-, four-, six-, eight- or ten-character
+/// locator. Upper and lower endpoint division are independent at the poles.
 pub fn maidenhead_bounds(locator : String) -> BoundingBox? {
-  let s = ascii_upper(trim_ascii(locator))
-  let chars = chars_of(s)
-  if chars.length() < 2 || chars.length() > 10 || chars.length() % 2 == 1 {
+  let chars = chars_of(ascii_upper(trim_ascii(locator)))
+  let length = chars.length()
+  if length < 2 || length > 10 || length % 2 == 1 {
     return None
   }
-  let lng_widths : Array[Double] = [
-    20.0,
-    2.0,
-    2.0 / 24.0,
-    2.0 / 240.0,
-    2.0 / 2400.0,
-  ]
-  let lat_widths : Array[Double] = [
-    10.0,
-    1.0,
-    1.0 / 24.0,
-    1.0 / 240.0,
-    1.0 / 2400.0,
-  ]
-  let mut lng = -180.0
-  let mut lat = -90.0
-  let mut i = 0
-  while i < chars.length() {
-    let pair = i / 2
-    let lng_char = chars[i]
-    let lat_char = chars[i + 1]
-    let mut lng_index = -1
-    let mut lat_index = -1
-    if pair % 2 == 0 {
-      if lng_char >= 'A' && lng_char <= 'X' {
-        lng_index = lng_char.to_int() - 'A'.to_int()
-      }
-      if lat_char >= 'A' && lat_char <= 'X' {
-        lat_index = lat_char.to_int() - 'A'.to_int()
-      }
-      if lng_index > (if pair == 0 { 17 } else { 23 }) ||
-        lat_index > (if pair == 0 { 17 } else { 23 }) {
-        return None
-      }
-    } else {
-      if lng_char >= '0' && lng_char <= '9' {
-        lng_index = lng_char.to_int() - '0'.to_int()
-      }
-      if lat_char >= '0' && lat_char <= '9' {
-        lat_index = lat_char.to_int() - '0'.to_int()
-      }
-    }
-    if lng_index < 0 || lat_index < 0 {
+  let mut lon = -518400L
+  let mut lat = -518400L
+  for pair in 0..<(length / 2) {
+    let base = if pair % 2 == 0 { 'A'.to_int() } else { '0'.to_int() }
+    let count = if pair == 0 { 18 } else if pair % 2 == 0 { 24 } else { 10 }
+    let x = chars[pair * 2].to_int() - base
+    let y = chars[pair * 2 + 1].to_int() - base
+    if x < 0 || x >= count || y < 0 || y >= count {
       return None
     }
-    lng = lng + lng_index.to_double() * lng_widths[pair]
-    lat = lat + lat_index.to_double() * lat_widths[pair]
-    i = i + 2
+    let weight = maidenhead_weights[pair]
+    lon = lon + x.to_int64() * weight
+    lat = lat + y.to_int64() * weight
   }
-  let width = lng_widths[chars.length() / 2 - 1]
-  let height = lat_widths[chars.length() / 2 - 1]
-  BoundingBox::new(lat, lng, lat + height, lng + width)
+  let step = maidenhead_weights[length / 2 - 1]
+  BoundingBox::new(
+    lat.to_double() / 5760.0,
+    lon.to_double() / 2880.0,
+    (lat + step).to_double() / 5760.0,
+    (lon + step).to_double() / 2880.0,
+  )
 }
 
 ///|
@@ -130,18 +68,5 @@ pub fn maidenhead_decode(locator : String) -> LatLng? {
   match maidenhead_bounds(locator) {
     None => None
     Some(b) => b.center()
-  }
-}
-
-///|
-/// Clamp a cell index into `[0, max]`. Only the exact north/east edge of the
-/// world can overflow, and there the last cell is the right answer.
-fn clamp_index(value : Int, max : Int) -> Int {
-  if value < 0 {
-    0
-  } else if value > max {
-    max
-  } else {
-    value
   }
 }

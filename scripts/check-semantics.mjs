@@ -58,6 +58,12 @@ for (const uri of ['geo:090,0', 'geo:90.0000000000000001,0', 'geo:0,180.00000000
 }
 const decimal = JSON.parse(cli('json', '1.123456789123,2.123456789123'));
 assert.equal(decimal.as_geouri, 'geo:1.123456789123,2.123456789123');
+const maidenhead = cli('maidenhead', '51.5074', '-0.1278', '10');
+assert.match(maidenhead, /^maidenhead: IO91WM41PS$/m);
+const locatorPole = JSON.parse(cli('json', 'RR99XX99XX'));
+assert.equal(locatorPole.format, 'maidenhead');
+assert.equal(locatorPole.north, 90);
+assert.equal(locatorPole.east, 180);
 const example = run(['run', '--target', 'js', 'examples/safety']);
 assert.equal(example, fs.readFileSync(path.join(root, 'examples/safety/expected.txt'), 'utf8').trim());
 
@@ -88,6 +94,7 @@ const report = { status: 'passed', checks: ['CLI null versus zero', 'tiny positi
   'unsupported CRS in JSON/geouri', 'unknown and known conversion bounds',
   'typed Geohash conversion and exact polar bounds', 'WGS84 decimal limits before rounding',
   'decimal point keeps its coordinates in geo URI',
+  'ten-character Maidenhead and polar rectangle',
   'public safety example', 'external Location and GeoUri forgery rejected'],
   date: new Date().toISOString() };
 fs.writeFileSync(path.join(directory, 'report.json'), JSON.stringify(report, null, 2) + '\n');

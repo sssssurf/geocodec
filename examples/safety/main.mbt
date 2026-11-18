@@ -73,14 +73,28 @@ fn main {
   let city = @geocodec.parse_location("geo:40.77,-73.95;u=40").unwrap()
   let target = city.to_cell(@geocodec.GeoHash, 2).unwrap()
   println("explicit_geohash_target: " + target.format.name() + " " + target.raw)
-  println("geohash_contains_source: " + target.contains_point(city.point).to_string())
+  println(
+    "geohash_contains_source: " + target.contains_point(city.point).to_string(),
+  )
   let pole = @geocodec.pluscode_bounds("C2X2X2X2+X2R").unwrap()
   println("north_pole_bound: " + (pole.north() == 90.0).to_string())
   println(
     "out_of_range_decimal_rejected: " +
     (@geocodec.geouri_parse("geo:90.0000000000000001,0") is None).to_string(),
   )
-  let tiny_box = @geocodec.BoundingBox::new(-1.0e-15, -1.0e-15, -1.0e-15, -1.0e-15).unwrap()
+  let tiny_box = @geocodec.BoundingBox::new(
+    -1.0e-15, -1.0e-15, -1.0e-15, -1.0e-15,
+  ).unwrap()
   let keys = @geocodec.geohash_cover(tiny_box, 2, max_cells=1).unwrap()
   println("split_boundary_cover: " + keys[0])
+  let london = @geocodec.LatLng::new(51.5074, -0.1278).unwrap()
+  println(
+    "maidenhead_10: " +
+    @geocodec.maidenhead_encode(london, precision=10).unwrap(),
+  )
+  let locator = @geocodec.maidenhead_bounds("RR99XX99XX").unwrap()
+  println(
+    "maidenhead_pole: " +
+    (locator.north() == 90.0 && locator.east() == 180.0).to_string(),
+  )
 }

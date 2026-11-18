@@ -18,3 +18,5 @@ geohash_contains_source: true
 north_pole_bound: true
 out_of_range_decimal_rejected: true
 split_boundary_cover: 7z
+maidenhead_10: IO91WM41PS
+maidenhead_pole: true
