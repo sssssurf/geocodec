@@ -217,7 +217,7 @@ Maidenhead 的五级网格独立实现；开发用 Python 参考原文另存 dat
   多一个 cover，Plus Code 多一个 shorten/recover 和 neighbors，三个记法共用
   `LatLng`/`BoundingBox`。
 
-## 12. 验收标准对照
+## 12. 早期验收对照（历史记录）
 
 | 验收条目 | 官方要求 | 本仓库现状 | 证据 |
 | --- | --- | --- | --- |
