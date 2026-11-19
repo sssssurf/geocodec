@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-11-19
+
+- Preserve legal geo URI value punctuation during free-text scanning, including
+  balanced prose wrappers and distinct metadata at the same coordinates.
+- Return no results for nonpositive scan budgets (previously at least one).
+- Tokenize lazily, stop as soon as the budget is reached, and use hashed
+  deduplication while retaining source order. Add a long-suffix benchmark.
+
 ## [0.9.0] - 2026-11-18
 
 - Correct the fifth Maidenhead pair to 24 subdivisions, replacing the incorrect

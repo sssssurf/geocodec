@@ -1,8 +1,8 @@
 # geocodec
 
-Version **0.9.0** fixes ten-character Maidenhead subdivisions and polar bounds.
-All supported locator lengths are checked against independently recorded
-rectangles. See the [November acceptance record](docs/十一月验收.md).
+Version **0.10.0** preserves URI parameter punctuation during free-text scanning,
+returns no results for nonpositive budgets, and stops reading when the result
+budget is reached. See the [November acceptance record](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -350,10 +350,10 @@ the formulas come from the public specifications listed below.
 
 ```text
 $ moon test --target js
-Total tests: 864, passed: 864, failed: 0.
+Total tests: 868, passed: 868, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 864, passed: 864, failed: 0.
+Total tests: 868, passed: 868, failed: 0.
 ```
 
 The suite is in five layers:

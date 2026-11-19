@@ -1,0 +1,174 @@
+{
+  "date": "2026-11-19",
+  "version": "0.10.0",
+  "backend": "js",
+  "platform": "Windows",
+  "toolchain": {
+    "moon": "0.1.20261117",
+    "moonc": "v0.10.21+06da1ed44",
+    "moonrun": "0.1.20261117"
+  },
+  "baselineCodeCommit": "84434f2b5c3b7173214b30c2b24fbcbbc2456452",
+  "baselineHarness": "Exact baseline commit extracted; current benchmark file copied unchanged before running.",
+  "compiledSourceSha256": "6da822eab8c1fc14367b866308bc1ec8e7cdc6d718af56931490cfb3af79fcfa",
+  "benchmarkSourceSha256": "9d99ac175b7c723e01211b076af9a5eb0d50601b3077e1bd338260b518f6fa5a",
+  "measurementNote": "Local observations with warm repetitions; load and engine affect timing. Both baseline and final runs were sequential across the two projects. No universal speed guarantee or CI timing threshold.",
+  "workloads": [
+    {
+      "workload": "bench: geohash encode",
+      "before": {
+        "mean": 544.33,
+        "unit": "ns",
+        "reportedSummary": "544.33 ns ±  27.43 ns   512.24 ns … 595.20 ns  in 10 × 100000 runs"
+      },
+      "after": {
+        "mean": 519.91,
+        "unit": "ns",
+        "reportedSummary": "519.91 ns ±  35.60 ns   482.89 ns … 580.28 ns  in 10 × 100000 runs"
+      },
+      "observedBeforeOverAfter": 1.047
+    },
+    {
+      "workload": "bench: plus code encode",
+      "before": {
+        "mean": 2.23,
+        "unit": "µs",
+        "reportedSummary": "2.23 µs ± 105.93 ns     2.14 µs …   2.45 µs  in 10 ×  46616 runs"
+      },
+      "after": {
+        "mean": 2.01,
+        "unit": "µs",
+        "reportedSummary": "2.01 µs ±  47.81 ns     1.96 µs …   2.09 µs  in 10 ×  48269 runs"
+      },
+      "observedBeforeOverAfter": 1.109
+    },
+    {
+      "workload": "bench: maidenhead encode",
+      "before": {
+        "mean": 1.46,
+        "unit": "µs",
+        "reportedSummary": "1.46 µs ±  96.52 ns     1.36 µs …   1.64 µs  in 10 ×  73169 runs"
+      },
+      "after": {
+        "mean": 1.45,
+        "unit": "µs",
+        "reportedSummary": "1.45 µs ± 211.69 ns     1.30 µs …   1.86 µs  in 10 ×  65842 runs"
+      },
+      "observedBeforeOverAfter": 1.007
+    },
+    {
+      "workload": "bench: parse a plus code",
+      "before": {
+        "mean": 7.2,
+        "unit": "µs",
+        "reportedSummary": "7.20 µs ± 265.20 ns     6.87 µs …   7.64 µs  in 10 ×  13295 runs"
+      },
+      "after": {
+        "mean": 7.38,
+        "unit": "µs",
+        "reportedSummary": "7.38 µs ± 680.94 ns     6.58 µs …   8.42 µs  in 10 ×  13700 runs"
+      },
+      "observedBeforeOverAfter": 0.976
+    },
+    {
+      "workload": "bench: parse a geo uri with u=",
+      "before": {
+        "mean": 7.56,
+        "unit": "µs",
+        "reportedSummary": "7.56 µs ± 451.00 ns     7.05 µs …   8.33 µs  in 10 ×  13644 runs"
+      },
+      "after": {
+        "mean": 7.72,
+        "unit": "µs",
+        "reportedSummary": "7.72 µs ± 449.00 ns     7.27 µs …   8.63 µs  in 10 ×  12007 runs"
+      },
+      "observedBeforeOverAfter": 0.979
+    },
+    {
+      "workload": "bench: cell to geo uri",
+      "before": {
+        "mean": 1.49,
+        "unit": "µs",
+        "reportedSummary": "1.49 µs ±  31.64 ns     1.46 µs …   1.57 µs  in 10 ×  65597 runs"
+      },
+      "after": {
+        "mean": 1.55,
+        "unit": "µs",
+        "reportedSummary": "1.55 µs ± 178.91 ns     1.43 µs …   1.97 µs  in 10 ×  56361 runs"
+      },
+      "observedBeforeOverAfter": 0.961
+    },
+    {
+      "workload": "bench: point to plus cell",
+      "before": {
+        "mean": 11.37,
+        "unit": "µs",
+        "reportedSummary": "11.37 µs ± 223.23 ns    11.03 µs …  11.77 µs  in 10 ×   9067 runs"
+      },
+      "after": {
+        "mean": 13.44,
+        "unit": "µs",
+        "reportedSummary": "13.44 µs ±   4.23 µs    10.45 µs …  21.27 µs  in 10 ×   6577 runs"
+      },
+      "observedBeforeOverAfter": 0.846
+    },
+    {
+      "workload": "bench: geohash cover",
+      "before": {
+        "mean": 32.32,
+        "unit": "µs",
+        "reportedSummary": "32.32 µs ±   1.48 µs    30.96 µs …  36.18 µs  in 10 ×   3206 runs"
+      },
+      "after": {
+        "mean": 32.5,
+        "unit": "µs",
+        "reportedSummary": "32.50 µs ±   2.50 µs    29.17 µs …  37.40 µs  in 10 ×   3318 runs"
+      },
+      "observedBeforeOverAfter": 0.994
+    },
+    {
+      "workload": "bench: scan a sentence",
+      "before": {
+        "mean": 32.51,
+        "unit": "µs",
+        "reportedSummary": "32.51 µs ±   2.59 µs    29.71 µs …  38.81 µs  in 10 ×   2645 runs"
+      },
+      "after": {
+        "mean": 32.04,
+        "unit": "µs",
+        "reportedSummary": "32.04 µs ±   2.58 µs    29.22 µs …  36.10 µs  in 10 ×   2980 runs"
+      },
+      "observedBeforeOverAfter": 1.015
+    },
+    {
+      "workload": "bench: region containment",
+      "before": {
+        "mean": 14.74,
+        "unit": "ns",
+        "reportedSummary": "14.74 ns ±   1.66 ns    12.85 ns …  17.25 ns  in 10 × 100000 runs"
+      },
+      "after": {
+        "mean": 12.52,
+        "unit": "ns",
+        "reportedSummary": "12.52 ns ±   1.48 ns    11.35 ns …  16.14 ns  in 10 × 100000 runs"
+      },
+      "observedBeforeOverAfter": 1.177
+    },
+    {
+      "workload": "bench: bounded scan skips a long unused suffix",
+      "before": {
+        "mean": 17.48,
+        "unit": "ms",
+        "reportedSummary": "17.48 ms ± 826.99 µs    16.16 ms …  18.48 ms  in 10 ×      6 runs"
+      },
+      "after": {
+        "mean": 4.1,
+        "unit": "µs",
+        "reportedSummary": "4.10 µs ±   1.08 µs     3.20 µs …   5.83 µs  in 10 ×  29673 runs"
+      },
+      "observedBeforeOverAfter": 4263.415
+    }
+  ],
+  "beforeLog": "[sssssurf/geocodec] bench benchmarks/bench.mbt:28 (\"bench: geohash encode\") ok\ntime (mean ± σ)         range (min … max) \n 544.33 ns ±  27.43 ns   512.24 ns … 595.20 ns  in 10 × 100000 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:33 (\"bench: plus code encode\") ok\ntime (mean ± σ)         range (min … max) \n   2.23 µs ± 105.93 ns     2.14 µs …   2.45 µs  in 10 ×  46616 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:40 (\"bench: maidenhead encode\") ok\ntime (mean ± σ)         range (min … max) \n   1.46 µs ±  96.52 ns     1.36 µs …   1.64 µs  in 10 ×  73169 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:47 (\"bench: parse a plus code\") ok\ntime (mean ± σ)         range (min … max) \n   7.20 µs ± 265.20 ns     6.87 µs …   7.64 µs  in 10 ×  13295 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:52 (\"bench: parse a geo uri with u=\") ok\ntime (mean ± σ)         range (min … max) \n   7.56 µs ± 451.00 ns     7.05 µs …   8.33 µs  in 10 ×  13644 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:59 (\"bench: cell to geo uri\") ok\ntime (mean ± σ)         range (min … max) \n   1.49 µs ±  31.64 ns     1.46 µs …   1.57 µs  in 10 ×  65597 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:64 (\"bench: point to plus cell\") ok\ntime (mean ± σ)         range (min … max) \n  11.37 µs ± 223.23 ns    11.03 µs …  11.77 µs  in 10 ×   9067 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:69 (\"bench: geohash cover\") ok\ntime (mean ± σ)         range (min … max) \n  32.32 µs ±   1.48 µs    30.96 µs …  36.18 µs  in 10 ×   3206 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:76 (\"bench: scan a sentence\") ok\ntime (mean ± σ)         range (min … max) \n  32.51 µs ±   2.59 µs    29.71 µs …  38.81 µs  in 10 ×   2645 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:81 (\"bench: region containment\") ok\ntime (mean ± σ)         range (min … max) \n  14.74 ns ±   1.66 ns    12.85 ns …  17.25 ns  in 10 × 100000 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:86 (\"bench: bounded scan skips a long unused suffix\") ok\ntime (mean ± σ)         range (min … max) \n  17.48 ms ± 826.99 µs    16.16 ms …  18.48 ms  in 10 ×      6 runs\nTotal tests: 11, passed: 11, failed: 0.\n",
+  "afterLog": "[sssssurf/geocodec] bench benchmarks/bench.mbt:28 (\"bench: geohash encode\") ok\ntime (mean ± σ)         range (min … max) \n 519.91 ns ±  35.60 ns   482.89 ns … 580.28 ns  in 10 × 100000 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:33 (\"bench: plus code encode\") ok\ntime (mean ± σ)         range (min … max) \n   2.01 µs ±  47.81 ns     1.96 µs …   2.09 µs  in 10 ×  48269 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:40 (\"bench: maidenhead encode\") ok\ntime (mean ± σ)         range (min … max) \n   1.45 µs ± 211.69 ns     1.30 µs …   1.86 µs  in 10 ×  65842 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:47 (\"bench: parse a plus code\") ok\ntime (mean ± σ)         range (min … max) \n   7.38 µs ± 680.94 ns     6.58 µs …   8.42 µs  in 10 ×  13700 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:52 (\"bench: parse a geo uri with u=\") ok\ntime (mean ± σ)         range (min … max) \n   7.72 µs ± 449.00 ns     7.27 µs …   8.63 µs  in 10 ×  12007 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:59 (\"bench: cell to geo uri\") ok\ntime (mean ± σ)         range (min … max) \n   1.55 µs ± 178.91 ns     1.43 µs …   1.97 µs  in 10 ×  56361 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:64 (\"bench: point to plus cell\") ok\ntime (mean ± σ)         range (min … max) \n  13.44 µs ±   4.23 µs    10.45 µs …  21.27 µs  in 10 ×   6577 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:69 (\"bench: geohash cover\") ok\ntime (mean ± σ)         range (min … max) \n  32.50 µs ±   2.50 µs    29.17 µs …  37.40 µs  in 10 ×   3318 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:76 (\"bench: scan a sentence\") ok\ntime (mean ± σ)         range (min … max) \n  32.04 µs ±   2.58 µs    29.22 µs …  36.10 µs  in 10 ×   2980 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:81 (\"bench: region containment\") ok\ntime (mean ± σ)         range (min … max) \n  12.52 ns ±   1.48 ns    11.35 ns …  16.14 ns  in 10 × 100000 runs\n[sssssurf/geocodec] bench benchmarks/bench.mbt:86 (\"bench: bounded scan skips a long unused suffix\") ok\ntime (mean ± σ)         range (min … max) \n   4.10 µs ±   1.08 µs     3.20 µs …   5.83 µs  in 10 ×  29673 runs\nTotal tests: 11, passed: 11, failed: 0.\n"
+}

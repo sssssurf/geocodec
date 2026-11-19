@@ -22,6 +22,9 @@ let bench_box : @geocodec.BoundingBox = @geocodec.BoundingBox::new(
 let bench_text : String = "Meet at 8FVC9G8F+6X near IO91WM, or send geo:48.198634,16.371648;u=40 and wx4g0b."
 
 ///|
+let bench_long_text : String = "wx4g0b " + "ordinary ".repeat(20000)
+
+///|
 test "bench: geohash encode" (it : @bench.T) {
   it.bench(fn() { it.keep(@geocodec.geohash_encode(bench_point, 9)) })
 }
@@ -77,4 +80,11 @@ test "bench: scan a sentence" (it : @bench.T) {
 ///|
 test "bench: region containment" (it : @bench.T) {
   it.bench(fn() { it.keep(bench_cell.contains(bench_cell)) })
+}
+
+///|
+test "bench: bounded scan skips a long unused suffix" (it : @bench.T) {
+  it.bench(fn() {
+    it.keep(@geocodec.parse_codes(bench_long_text, max_results=1))
+  })
 }

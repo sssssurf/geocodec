@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "date": "2026-11-18T08:17:17.202865+00:00",
+  "date": "2026-11-19T02:26:03.680815+00:00",
   "status": "passed",
-  "compiledSourceSha256": "f5f60bce751634a2274bce16bd4904f21fc2104e527bcc5f9cb3c40b2ba82519",
+  "compiledSourceSha256": "6da822eab8c1fc14367b866308bc1ec8e7cdc6d718af56931490cfb3af79fcfa",
   "targets": [
     {
       "target": "js",
@@ -10,8 +10,8 @@
       "check": "passed",
       "build": "passed",
       "tests": {
-        "total": 864,
-        "passed": 864,
+        "total": 868,
+        "passed": 868,
         "failed": 0
       }
     },
@@ -21,8 +21,8 @@
       "check": "passed",
       "build": "passed",
       "tests": {
-        "total": 864,
-        "passed": 864,
+        "total": 868,
+        "passed": 868,
         "failed": 0
       }
     },
@@ -32,8 +32,8 @@
       "check": "passed",
       "build": "passed",
       "tests": {
-        "total": 864,
-        "passed": 864,
+        "total": 868,
+        "passed": 868,
         "failed": 0
       }
     },
@@ -43,16 +43,16 @@
       "check": "passed",
       "build": "passed",
       "tests": {
-        "total": 864,
-        "passed": 864,
+        "total": 868,
+        "passed": 868,
         "failed": 0
       }
     }
   ],
   "checks": {
     "benchmarks": {
-      "total": 10,
-      "passed": 10,
+      "total": 11,
+      "passed": 11,
       "failed": 0
     },
     "documentedCommandSnapshots": 15,
@@ -70,7 +70,7 @@
         "public safety example",
         "external Location and GeoUri forgery rejected"
       ],
-      "date": "2026-11-18T07:59:51.876Z"
+      "date": "2026-11-19T02:22:39.378Z"
     },
     "officialOlc": {
       "rows": {
@@ -112,7 +112,7 @@
     "publishableModule": "passed"
   },
   "module": "sssssurf/geocodec",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "toolchain": {
     "moon": "0.1.20261117",
     "moonc": "v0.10.21+06da1ed44",
@@ -124,8 +124,8 @@
   },
   "formalAcceptance": {
     "latestOrganizerDecision": "not passed",
-    "auditDate": "2026-11-18",
-    "auditVersion": "0.9.0",
+    "auditDate": "2026-11-19",
+    "auditVersion": "0.10.0",
     "resubmission": "not submitted"
   }
 }

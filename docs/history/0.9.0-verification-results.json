@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "date": "2026-11-18T08:17:17.202865+00:00",
+  "status": "passed",
+  "compiledSourceSha256": "f5f60bce751634a2274bce16bd4904f21fc2104e527bcc5f9cb3c40b2ba82519",
+  "targets": [
+    {
+      "target": "js",
+      "platform": "Windows",
+      "check": "passed",
+      "build": "passed",
+      "tests": {
+        "total": 864,
+        "passed": 864,
+        "failed": 0
+      }
+    },
+    {
+      "target": "wasm",
+      "platform": "Windows",
+      "check": "passed",
+      "build": "passed",
+      "tests": {
+        "total": 864,
+        "passed": 864,
+        "failed": 0
+      }
+    },
+    {
+      "target": "wasm-gc",
+      "platform": "Windows",
+      "check": "passed",
+      "build": "passed",
+      "tests": {
+        "total": 864,
+        "passed": 864,
+        "failed": 0
+      }
+    },
+    {
+      "target": "native",
+      "platform": "WSL Ubuntu 24.04 / GCC",
+      "check": "passed",
+      "build": "passed",
+      "tests": {
+        "total": 864,
+        "passed": 864,
+        "failed": 0
+      }
+    }
+  ],
+  "checks": {
+    "benchmarks": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "documentedCommandSnapshots": 15,
+    "semanticConsumer": {
+      "status": "passed",
+      "checks": [
+        "CLI null versus zero",
+        "tiny positive u and coordinate precision",
+        "unsupported CRS in JSON/geouri",
+        "unknown and known conversion bounds",
+        "typed Geohash conversion and exact polar bounds",
+        "WGS84 decimal limits before rounding",
+        "decimal point keeps its coordinates in geo URI",
+        "ten-character Maidenhead and polar rectangle",
+        "public safety example",
+        "external Location and GeoUri forgery rejected"
+      ],
+      "date": "2026-11-18T07:59:51.876Z"
+    },
+    "officialOlc": {
+      "rows": {
+        "encoding.csv": 302,
+        "decoding.csv": 420,
+        "validityTests.csv": 25,
+        "shortCodeTests.csv": 19
+      },
+      "total": 766,
+      "fixtureHashes": "passed",
+      "decimalEntryPaths": 278,
+      "geoUriEntryPaths": 256
+    },
+    "independentMaidenhead": {
+      "reference": {
+        "project": "space-physics/maidenhead",
+        "commit": "b074ba344cdedbac7923332402ea02abc15dafc7",
+        "license": "MIT",
+        "url": "https://github.com/space-physics/maidenhead",
+        "sha256": {
+          "reference_to_location.py": "bfc656a14d04e36f2057f794edf3af50be83d317a667a91a5b2fe0e279649c9f",
+          "reference_to_maiden.py": "9930d6d012d49b898654d676d7f2c9c3afae53e33e09323199e875b2750a58b1"
+        }
+      },
+      "rectangles": 165,
+      "comparedEncodings": 24,
+      "rawEncodingsRecorded": 30,
+      "encodingScope": {
+        "compared_lengths": [
+          4,
+          6,
+          8,
+          10
+        ],
+        "excluded_length": 2,
+        "reason": "Pinned upstream to_maiden precision=1 gives RP for London, while its decoder places London in IO. All six raw length-2 outputs are retained; bounds and center re-encoding still cover length 2."
+      }
+    },
+    "publishableModule": "passed"
+  },
+  "module": "sssssurf/geocodec",
+  "version": "0.9.0",
+  "toolchain": {
+    "moon": "0.1.20261117",
+    "moonc": "v0.10.21+06da1ed44",
+    "moonrun": "0.1.20261117"
+  },
+  "nativePublicExample": {
+    "name": "safety",
+    "status": "passed"
+  },
+  "formalAcceptance": {
+    "latestOrganizerDecision": "not passed",
+    "auditDate": "2026-11-18",
+    "auditVersion": "0.9.0",
+    "resubmission": "not submitted"
+  }
+}

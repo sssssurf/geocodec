@@ -17,7 +17,7 @@ node scripts/gen-olc-tests.mjs --check
 node scripts/gen-maidenhead-tests.mjs --check
 ```
 
-864 test blocks. Actual target results are recorded in docs/verification-results.json.
+868 test blocks. Actual target results are recorded in docs/verification-results.json.
 
 The snapshots below are checked by scripts/check-docs.mjs; --update refreshes
 them from actual commands, never manually invented values.
@@ -160,6 +160,8 @@ north_pole_bound: true
 out_of_range_decimal_rejected: true
 split_boundary_cover: 7z
 maidenhead_10: IO91WM41PS
+scan_uri_value: geo:1,2;tag=(room)
+empty_scan_budget: 0
 maidenhead_pole: true
 ```
 

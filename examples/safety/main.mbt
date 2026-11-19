@@ -93,6 +93,12 @@ fn main {
     @geocodec.maidenhead_encode(london, precision=10).unwrap(),
   )
   let locator = @geocodec.maidenhead_bounds("RR99XX99XX").unwrap()
+  let scanned = @geocodec.parse_codes("(geo:1,2;tag=(room)).")
+  println("scan_uri_value: " + scanned[0].raw)
+  println(
+    "empty_scan_budget: " +
+    @geocodec.parse_codes("IO91WM", max_results=0).length().to_string(),
+  )
   println(
     "maidenhead_pole: " +
     (locator.north() == 90.0 && locator.east() == 180.0).to_string(),

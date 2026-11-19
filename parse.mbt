@@ -4,6 +4,7 @@
 
 ///|
 /// The notation a coordinate string was written in.
+#derive(Eq, Debug)
 pub(all) enum LocationFormat {
   GeoUri
   PlusCode
@@ -11,7 +12,7 @@ pub(all) enum LocationFormat {
   GeoHash
   Decimal
   Dms
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for LocationFormat with fn to_string(self : LocationFormat) -> String {
@@ -109,46 +110,126 @@ pub fn parse_location(input : String) -> Location? {
 
 ///|
 /// Scan free text for up to `max_results` location codes. Tokens are split on
-/// whitespace and common surrounding punctuation is removed before each token
-/// is offered to `parse_location`. This is deliberately conservative: a token
+/// whitespace. Valid URIs retain parameter punctuation; surrounding wrappers
+/// and prose punctuation are removed only when the token cannot parse as-is.
+/// A nonpositive budget returns no results. This is deliberately conservative: a token
 /// that is not a complete code is ignored. Only identical source tokens are
 /// deduplicated; co-located URIs may carry different uncertainty or altitude.
 pub fn parse_codes(
   text : String,
   max_results~ : Int32 = 100,
 ) -> Array[Location] {
-  let limit = if max_results < 1 { 1 } else { max_results }
   let out : Array[Location] = []
-  let seen : Array[String] = []
-  for raw in split_whitespace(text) {
-    if out.length() >= limit {
-      break
-    }
-    let token = strip_code_punctuation(raw)
-    if token == "" {
-      continue
-    }
+  if max_results <= 0 {
+    return out
+  }
+  let seen : Map[String, Bool] = Map([])
+  for raw in code_tokens(text) {
     // Short English words such as "meet" and "send" are legal geohash strings,
     // and a bare number such as "12345" can also decode as one. In free text,
     // require both a digit and a letter before treating a token as a geohash.
-    if !has_digit(token) && !token.contains("+") {
+    if !has_digit(raw) && !raw.contains("+") {
       continue
     }
-    match parse_location(token) {
+    match parse_code_token(raw) {
       None => ()
       Some(found) => {
-        if found.format == GeoHash && (token.length() < 5 || !has_letter(token)) {
+        if found.format == GeoHash &&
+          (found.raw.length() < 5 || !has_letter(found.raw)) {
           continue
         }
         let key = found.format.name() + "|" + found.raw
-        if index_of_string(seen, key) < 0 {
-          seen.push(key)
+        if !seen.contains(key) {
+          seen.set(key, true)
           out.push(found)
+          // Stop before requesting another token, even a huge unused suffix.
+          if out.length() >= max_results {
+            break
+          }
         }
       }
     }
   }
   out
+}
+
+///|
+/// Tokenize lazily: a small result budget must not copy the whole document.
+fn code_tokens(text : String) -> Iter[String] {
+  let chars = text.iter()
+  Iter::new(fn() {
+    let token = StringBuilder()
+    while chars.next() is Some(c) {
+      if is_space(c) {
+        if !token.is_empty() {
+          return Some(token.to_string())
+        }
+      } else {
+        token.write_char(c)
+      }
+    }
+    if token.is_empty() {
+      None
+    } else {
+      Some(token.to_string())
+    }
+  })
+}
+
+///|
+fn code_wrapper_end(c : Char) -> Char? {
+  match c {
+    '(' => Some(')')
+    '[' => Some(']')
+    '{' => Some('}')
+    '<' => Some('>')
+    '\'' => Some('\'')
+    '"' => Some('"')
+    _ => None
+  }
+}
+
+///|
+fn parse_code_token(raw : String) -> Location? {
+  // '.', '!', quotes, brackets and parentheses are legal URI value characters.
+  // Parsing first protects their meaning instead of silently changing metadata.
+  if parse_location(raw) is Some(found) {
+    return Some(found)
+  }
+  let chars = chars_of(raw)
+  let mut start = 0
+  let mut end = chars.length()
+  while start < end {
+    let close = match code_wrapper_end(chars[start]) {
+      None => break
+      Some(c) => c
+    }
+    // Sentence punctuation may follow a balanced wrapper. Do not strip other
+    // closing wrappers: they may be a valid part of the enclosed URI value.
+    while end > start &&
+          chars[end - 1] != close &&
+          (
+            chars[end - 1] == '.' ||
+            chars[end - 1] == ',' ||
+            chars[end - 1] == ';' ||
+            chars[end - 1] == ':' ||
+            chars[end - 1] == '!' ||
+            chars[end - 1] == '?'
+          ) {
+      end = end - 1
+    }
+    if end <= start + 1 || chars[end - 1] != close {
+      break
+    }
+    start = start + 1
+    end = end - 1
+  }
+  if start > 0 {
+    if parse_location(string_of(chars[start:end].to_owned())) is Some(found) {
+      return Some(found)
+    }
+  }
+  parse_location(strip_code_punctuation(raw))
 }
 
 ///|
@@ -209,18 +290,6 @@ fn is_code_punctuation(c : Char) -> Bool {
   c == '"' ||
   c == '\'' ||
   c == '.'
-}
-
-///|
-fn index_of_string(values : Array[String], needle : String) -> Int32 {
-  let mut i = 0
-  while i < values.length() {
-    if values[i] == needle {
-      return i
-    }
-    i = i + 1
-  }
-  -1
 }
 
 ///|

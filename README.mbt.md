@@ -1,8 +1,8 @@
 # geocodec
 
-Version **0.9.0** fixes ten-character Maidenhead subdivisions and polar bounds.
-All supported locator lengths are checked against independently recorded
-rectangles. See the [November acceptance record](docs/十一月验收.md).
+Version **0.10.0** preserves URI parameter punctuation during free-text scanning,
+returns no results for nonpositive budgets, and stops reading when the result
+budget is reached. See the [November acceptance record](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -119,7 +119,7 @@ operations; those belong to separate projection/geodesy layers.
 
 ## Tests
 
-864 test blocks: published vectors, round-trips at every precision, deterministic
+868 test blocks: published vectors, round-trips at every precision, deterministic
 property tests, cover checks, unified-model conversion checks and a robustness
 pass over malformed input. CI checks, builds and tests `js`, `wasm`, `wasm-gc`
 and `native`. Native builds require a C compiler. CI also runs the examples,
