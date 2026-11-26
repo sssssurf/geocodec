@@ -33,7 +33,7 @@ const fd = fs.openSync(outputPath,'w');
 let result;
 try {
   result = spawnSync('moon',['run','--target','js','main'],{
-    cwd:directory,stdio:['ignore',fd,fd],
+    cwd:directory,stdio:['ignore',fd,'inherit'],
   });
 } finally { fs.closeSync(fd); }
 const output = fs.readFileSync(outputPath,'utf8').replace(/\r\n/g,'\n');
@@ -48,7 +48,7 @@ const treeFd = fs.openSync(treeLog,'w');
 let treeResult;
 try {
   treeResult = spawnSync('moon',['tree','--json'],{
-    cwd:directory,stdio:['ignore',treeFd,treeFd],
+    cwd:directory,stdio:['ignore',treeFd,'inherit'],
   });
 } finally { fs.closeSync(treeFd); }
 if (treeResult.error || treeResult.status !== 0) {

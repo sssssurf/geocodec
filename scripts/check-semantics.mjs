@@ -12,13 +12,17 @@ let sequence = 0;
 function run(args, cwd = root, expectSuccess = true) {
   const file = path.join(directory, `${sequence++}.log`);
   const fd = fs.openSync(file, 'w');
+  const errFile = file + '.stderr';
+  const errFd = fs.openSync(errFile, 'w');
   let result;
-  try { result = spawnSync('moon', args, { cwd, stdio: ['ignore', fd, fd] }); }
-  finally { fs.closeSync(fd); }
+  try { result = spawnSync('moon', args, { cwd, stdio: ['ignore', fd, errFd] }); }
+  finally { fs.closeSync(fd); fs.closeSync(errFd); }
   if (result.error) throw result.error;
   const output = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim();
-  assert.equal(result.status === 0, expectSuccess, output);
-  return output;
+  const diagnostics = fs.readFileSync(errFile, 'utf8').replace(/\r\n/g, '\n').trim();
+  if (diagnostics && expectSuccess) process.stderr.write(diagnostics + '\n');
+  assert.equal(result.status === 0, expectSuccess, output + '\n' + diagnostics);
+  return result.status === 0 ? output : output + '\n' + diagnostics;
 }
 function cli(...args) { return run(['run', '--target', 'js', 'cmd/main', '--', ...args]); }
 const unknown = JSON.parse(cli('json', 'geo:1,2'));

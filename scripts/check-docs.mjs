@@ -11,12 +11,16 @@ let sequence = 0;
 function run(args) {
   const output = path.join(scratch, String(sequence++));
   const fd = fs.openSync(output, 'w');
+  const stderr = output + '.stderr';
+  const errFd = fs.openSync(stderr, 'w');
   let result;
-  try { result = spawnSync('moon', args, { cwd: root, stdio: ['ignore', fd, fd] }); }
-  finally { fs.closeSync(fd); }
+  try { result = spawnSync('moon', args, { cwd: root, stdio: ['ignore', fd, errFd] }); }
+  finally { fs.closeSync(fd); fs.closeSync(errFd); }
   if (result.error) throw result.error;
   const text = fs.readFileSync(output, 'utf8').replace(/\r\n/g, '\n').trim();
-  if (result.status !== 0) throw new Error(`moon ${args.join(' ')} failed:\n${text}`);
+  const diagnostics = fs.readFileSync(stderr, 'utf8');
+  if (diagnostics) process.stderr.write(diagnostics);
+  if (result.status !== 0) throw new Error(`moon ${args.join(' ')} failed:\n${text}\n${diagnostics}`);
   return text;
 }
 function argsOf(command) {
