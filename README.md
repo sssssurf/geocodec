@@ -1,5 +1,8 @@
 # geocodec
 
+Acceptance guide (2026-11-26): approved applicants do not need another
+form before acceptance. Keep the work on GitHub. The [nine-point checklist](docs/十一月验收.md#九项验收指南对照) links the compiler, CI, examples, tests, publication and license evidence.
+
 Version **0.10.0** preserves URI parameter punctuation during free-text scanning,
 returns no results for nonpositive budgets, and stops reading when the result
 budget is reached. See the [November acceptance record](docs/十一月验收.md).

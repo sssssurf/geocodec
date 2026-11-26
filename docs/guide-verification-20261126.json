@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "date": "2026-11-26",
+  "module": "sssssurf/geocodec",
+  "version": "0.10.0",
+  "guideSource": "Nine acceptance requirements supplied by the participant on 2026-11-26",
+  "engineeringReview": "verified against available execution and repository evidence",
+  "formPolicy": "Applicants who have passed application review do not need to submit another form before acceptance; keep development on GitHub.",
+  "organizerAcceptance": "No new approval is inferred or claimed.",
+  "criteria": [
+    {
+      "id": 1,
+      "status": "verified",
+      "evidence": [
+        "moon.mod",
+        "MoonBit runtime and CLI source"
+      ],
+      "measuredMoonc": "v0.10.21+06da1ed44",
+      "requiredMooncMinimum": "0.10.16"
+    },
+    {
+      "id": 2,
+      "status": "verified",
+      "repository": "https://github.com/sssssurf/geocodec",
+      "publicRepositoryApiCheck": true,
+      "checkedSourceCommitBeforeDocumentationUpdate": "b8af3b4c6287a602d4c699e782fa69a0732aeb05"
+    },
+    {
+      "id": 3,
+      "status": "verified",
+      "evidence": [
+        "documented runtime modules",
+        "public API regression examples",
+        "core tests"
+      ],
+      "scope": "Declared functionality with published limitations; not a claim of universal reference parity."
+    },
+    {
+      "id": 4,
+      "status": "verified",
+      "command": "node scripts/check-docs.mjs",
+      "documentedCommandSnapshots": 15
+    },
+    {
+      "id": 5,
+      "status": "verified",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "previousPassingRunCheckedOn20261126": "https://github.com/sssssurf/geocodec/actions/runs/44445273887",
+      "latestCi": "https://github.com/sssssurf/geocodec/actions",
+      "targets": [
+        "js",
+        "wasm",
+        "wasm-gc",
+        "native"
+      ]
+    },
+    {
+      "id": 6,
+      "status": "verified",
+      "commands": [
+        "moon run --target js examples/basic",
+        "moon run --target js examples/safety"
+      ],
+      "registryExamplesMatched": true
+    },
+    {
+      "id": 7,
+      "status": "verified",
+      "currentJsTests": {
+        "total": 868,
+        "passed": 868,
+        "failed": 0
+      },
+      "unchangedCompiledSourceSha256": "6da822eab8c1fc14367b866308bc1ec8e7cdc6d718af56931490cfb3af79fcfa",
+      "fourTargetEvidence": "docs/verification-results.json",
+      "fullFourTargetEvidenceDate": "2026-11-19T02:26:03.680815+00:00"
+    },
+    {
+      "id": 8,
+      "status": "verified",
+      "module": "sssssurf/geocodec",
+      "version": "0.10.0",
+      "installationDate": "2026-11-26T12:33:48.611Z",
+      "installedSource": "registry",
+      "registryChecksumMatches": true,
+      "sourceFilesCompared": 40,
+      "record": "docs/published-consumer-results.json"
+    },
+    {
+      "id": 9,
+      "status": "verified",
+      "projectLicense": "Apache-2.0",
+      "osiApproval": "https://opensource.org/license/apache-2.0",
+      "evidence": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "data/olc/LICENSE",
+        "data/maidenhead/LICENSE.txt"
+      ]
+    }
+  ]
+}
