@@ -20,8 +20,10 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
-      - name: Toolchain
-        run: moon version --all
+      - name: Toolchain meets the required moonc version
+        run: |
+          moon version --all
+          node scripts/check-compiler.mjs
 
       - name: Check (js)
         run: moon check --target js
@@ -80,6 +82,11 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Toolchain meets the required moonc version
+        run: |
+          moon version --all
+          node scripts/check-compiler.mjs
 
       - name: Check (${{ matrix.target }})
         run: moon check --target ${{ matrix.target }}
