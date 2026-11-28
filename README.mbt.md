@@ -65,6 +65,44 @@ Add the library from your MoonBit project's root:
 moon add sssssurf/geocodec
 ```
 
+### Quick start with Mooncakes
+
+For a clean project, pin the published version:
+
+```bash
+moon new geocodec-demo --user example
+cd geocodec-demo
+moon add sssssurf/geocodec@0.10.0
+```
+
+Replace `cmd/main/moon.pkg` with:
+
+```text
+import {
+  "sssssurf/geocodec",
+}
+
+pkgtype(kind: "executable")
+```
+
+Replace `cmd/main/main.mbt` with:
+
+```moonbit nocheck
+fn main {
+  let point = @geocodec.LatLng::new(40.6, 129.7).unwrap()
+  println(@geocodec.pluscode_encode(point, code_length=8).unwrap())
+  let location = @geocodec.parse_location("geo:48.198634,16.371648;u=40").unwrap()
+  println(location.to_geouri())
+}
+```
+
+Run `moon run --target js cmd/main` from the project root. Expected output:
+
+```text
+8QGFJP22+
+geo:48.198634,16.371648;u=40
+```
+
 In a checkout of this repository, run the CLI and public API example:
 
 ```bash

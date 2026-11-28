@@ -127,6 +127,44 @@ in [docs/初审补充说明.md](docs/初审补充说明.md).
 moon add sssssurf/geocodec
 ```
 
+### Quick start with Mooncakes
+
+For a clean project, pin the published version:
+
+```bash
+moon new geocodec-demo --user example
+cd geocodec-demo
+moon add sssssurf/geocodec@0.10.0
+```
+
+Replace `cmd/main/moon.pkg` with:
+
+```text
+import {
+  "sssssurf/geocodec",
+}
+
+pkgtype(kind: "executable")
+```
+
+Replace `cmd/main/main.mbt` with:
+
+```moonbit
+fn main {
+  let point = @geocodec.LatLng::new(40.6, 129.7).unwrap()
+  println(@geocodec.pluscode_encode(point, code_length=8).unwrap())
+  let location = @geocodec.parse_location("geo:48.198634,16.371648;u=40").unwrap()
+  println(location.to_geouri())
+}
+```
+
+Run `moon run --target js cmd/main` from the project root. Expected output:
+
+```text
+8QGFJP22+
+geo:48.198634,16.371648;u=40
+```
+
 `moon.mod` declares no third-party dependencies. Core imports ship with MoonBit.
 In a checkout of this repository, run `moon run --target js examples/safety`
 to exercise the public API and the review cases.
@@ -377,8 +415,8 @@ The suite is in five layers:
 5. **Robustness.** Garbage strings, non-ASCII text, 10,000-character input and
    extreme numbers go through every parser without a panic.
 
-The November 18 update uses `moonc v0.10.21+06da1ed44`. CI checks, builds and
-tests `js`, `wasm`, `wasm-gc` and `native`, and verifies the example outputs.
+CI enforces moonc `1.0.0-rc1` or newer. It checks, builds and tests `js`,
+`wasm`, `wasm-gc` and `native`, and verifies the example outputs.
 Native builds require a C compiler.
 
 ## Repository layout
@@ -403,9 +441,8 @@ docs/             model notes, reproducible demo and development retrospective
 
 ## Status
 
-Version 0.4.0. The public API is intentionally small and may still change before
-1.0. Issues and pull requests are welcome; please include a failing code string
-and the notation you expected.
+The current release is 0.10.0. For bug reports, include the input code and the
+notation you expected.
 
 ## License
 
