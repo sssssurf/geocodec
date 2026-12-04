@@ -55,6 +55,7 @@ jobs:
           moon run --target js cmd/main -- convert "geo:48.198634,16.371648;u=40" plus 10 | grep -q "converted:"
           moon run --target js cmd/main -- demo | grep -q "geohash: wx4g0bm6c"
           moon run --target js cmd/main -- plus 40.6 129.7 8 | grep -q "plus: 8QGFJP22+"
+          moon run --target js cmd/main -- neighbors IO91WM maidenhead | grep -qx 'E: IO91XM'
 
       - name: Example
         run: moon run --target js examples/basic

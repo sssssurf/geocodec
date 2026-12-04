@@ -200,6 +200,30 @@ pub fn Location::is_point(self : Location) -> Bool {
 }
 
 ///|
+/// Find the eight directional neighbors of an explicitly identified grid cell.
+/// Order is SW, S, SE, W, E, NW, N, NE. Longitude wraps and latitude
+/// clamps, so slots can repeat at a pole. Point formats have no cell neighbors.
+pub fn cell_neighbors(code : String, format : LocationFormat) -> Array[String]? {
+  match format {
+    GeoHash => geohash_neighbors(code)
+    PlusCode => pluscode_neighbors(code)
+    Maidenhead => maidenhead_neighbors(code)
+    _ => None
+  }
+}
+
+///|
+/// Find neighbors in the same grid as this cell, preserving its format even
+/// when the raw code is valid in more than one grid.
+pub fn Location::neighbors(self : Location) -> Array[String]? {
+  if self.is_cell() {
+    cell_neighbors(self.raw, self.format)
+  } else {
+    None
+  }
+}
+
+///|
 /// Quantise the representative point and propagate source uncertainty.
 /// The target region is grid geometry, not a new measurement. Unknown source
 /// accuracy stays None even through repeated conversions; a known bound grows

@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-04
+
+- Add `maidenhead_adjacent` and `maidenhead_neighbors` for all five locator
+  precisions. Integer grid offsets wrap at the antimeridian and clamp at the
+  poles, including at full precision and with large offsets.
+- Add `cell_neighbors`, `Location::neighbors` and the CLI `neighbors` command
+  for explicitly selected Geohash, Plus Code and Maidenhead cells. The eight
+  direction slots have a consistent order, and point locations are rejected.
+
 ## [0.10.0] - 2026-11-19
 
 - Preserve legal geo URI value punctuation during free-text scanning, including

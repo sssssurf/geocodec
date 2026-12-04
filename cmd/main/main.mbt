@@ -29,6 +29,7 @@ fn main {
     "geohash" => run_geohash(shifted)
     "plus" => run_plus(shifted)
     "maidenhead" => run_maidenhead(shifted)
+    "neighbors" => run_neighbors(arg_at(shifted, 2), arg_at(shifted, 3))
     "bbox" => run_bbox(arg_at(shifted, 2))
     "geouri" => run_geouri(arg_at(shifted, 2))
     "dms" => run_dms(shifted)
@@ -49,6 +50,7 @@ fn is_command(text : String) -> Bool {
     | "geohash"
     | "plus"
     | "maidenhead"
+    | "neighbors"
     | "bbox"
     | "geouri"
     | "dms"
@@ -70,6 +72,7 @@ fn print_usage() -> Unit {
     "  geohash <lat> <lng> [precision]        encode a geohash (default 7)\n" +
     "  plus <lat> <lng> [length]              encode a Plus Code (default 10)\n" +
     "  maidenhead <lat> <lng> [length]        encode a Maidenhead locator (default 6)\n" +
+    "  neighbors <code> <geohash|plus|maidenhead>   eight directional grid neighbors\n" +
     "  bbox <code>                            bounds of a geohash, Plus Code or locator\n" +
     "  geouri <uri>                           parse an RFC 5870 geo: URI\n" +
     "  dms <value> <lat|lng>                  render decimal degrees as DMS\n" +
@@ -373,22 +376,43 @@ fn run_info(code : String) -> Unit {
 }
 
 ///|
+fn grid_format(text : String) -> @geocodec.LocationFormat? {
+  match @geocodec.ascii_lower(text) {
+    "geohash" => Some(@geocodec.GeoHash)
+    "plus" | "plus-code" => Some(@geocodec.PlusCode)
+    "maidenhead" => Some(@geocodec.Maidenhead)
+    _ => None
+  }
+}
+
+///|
+fn run_neighbors(code : String, format : String) -> Unit {
+  guard grid_format(format) is Some(kind) else {
+    println("neighbors: format must be geohash, plus or maidenhead")
+    return
+  }
+  guard @geocodec.cell_neighbors(code, kind) is Some(cells) else {
+    println("neighbors: invalid or incomplete grid code")
+    return
+  }
+  println("neighbors: " + cells.length().to_string())
+  for i, direction in ["SW", "S", "SE", "W", "E", "NW", "N", "NE"] {
+    println(direction + ": " + cells[i])
+  }
+}
+
+///|
 fn run_convert(args : Array[String]) -> Unit {
   let code = arg_at(args, 2)
-  let format = @geocodec.ascii_lower(arg_at(args, 3))
+  let format = arg_at(args, 3)
   let precision = integer_arg(arg_at(args, 4), -1)
   if code == "" || format == "" || precision < 0 {
     println("convert: need a code, a target format and a precision")
     return
   }
-  let target = match format {
-    "geohash" => @geocodec.GeoHash
-    "plus" | "plus-code" => @geocodec.PlusCode
-    "maidenhead" => @geocodec.Maidenhead
-    _ => {
-      println("convert: target must be geohash, plus or maidenhead")
-      return
-    }
+  guard grid_format(format) is Some(target) else {
+    println("convert: target must be geohash, plus or maidenhead")
+    return
   }
   let source = match @geocodec.parse_location(code) {
     None => {

@@ -92,6 +92,24 @@ fn main {
     "maidenhead_10: " +
     @geocodec.maidenhead_encode(london, precision=10).unwrap(),
   )
+  let grids : Array[(@geocodec.LocationFormat, Int32)] = [
+    (@geocodec.GeoHash, 6),
+    (@geocodec.PlusCode, 10),
+    (@geocodec.Maidenhead, 6),
+  ]
+  let location = @geocodec.parse_location("geo:51.5074,-0.1278").unwrap()
+  for (format, precision) in grids {
+    let cell = location.to_cell(format, precision).unwrap()
+    let neighbors = cell.neighbors().unwrap()
+    println(
+      "neighbors_" +
+      format.name() +
+      ": " +
+      neighbors.length().to_string() +
+      " east=" +
+      neighbors[4],
+    )
+  }
   let locator = @geocodec.maidenhead_bounds("RR99XX99XX").unwrap()
   let scanned = @geocodec.parse_codes("(geo:1,2;tag=(room)).")
   println("scan_uri_value: " + scanned[0].raw)

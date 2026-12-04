@@ -6,9 +6,9 @@ keep their work on GitHub without filing another form. See the
 [nine-point checklist](docs/十一月验收.md#九项验收指南对照) and the
 [official toolchain download](https://www.moonbitlang.com/download/).
 
-Version **0.10.0** preserves URI parameter punctuation during free-text scanning,
-returns no results for nonpositive budgets, and stops reading when the result
-budget is reached. See the [November acceptance record](docs/十一月验收.md).
+Version **0.11.0** adds Maidenhead neighbors and one neighbor lookup for
+Geohash, Plus Codes and Maidenhead. See the
+[November review and December repair](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -45,7 +45,7 @@ let p = @geocodec.LatLng::new(39.9042, 116.4074).unwrap()
 | --- | --- | --- | --- | --- |
 | Geohash | 1–12 characters | centre | yes | neighbours, covering, precision for metres |
 | Plus Codes | 2–15 digits | centre | yes | shorten/recover, neighbours, padding |
-| Maidenhead | 2–10 characters | centre | yes | fields through extended squares |
+| Maidenhead | 2–10 characters | centre | yes | neighbors, fields through extended squares |
 | Geo URI | RFC 5870 | RFC 5870 | — | altitude, uncertainty, CRS |
 | DMS | format | parse | — | symbols, `d/m/s`, colons, hemispheres |
 
@@ -72,7 +72,7 @@ For a clean project, pin the published version:
 ```bash
 moon new geocodec-demo --user example
 cd geocodec-demo
-moon add sssssurf/geocodec@0.10.0
+moon add sssssurf/geocodec@0.11.0
 ```
 
 Replace `cmd/main/moon.pkg` with:
@@ -111,10 +111,22 @@ moon run --target js examples/safety
 ```
 
 The CLI has the subcommands `parse`, `geohash`, `plus`, `maidenhead`, `bbox`,
-`geouri`, `dms`, `scan`, `cover`, `info`, `convert`, `json` and `demo`; `json`
+`geouri`, `dms`, `scan`, `cover`, `info`, `neighbors`, `convert`, `json` and `demo`. `json`
 emits one line for scripts and AI agents. See `README.md` in the repository for
 recorded output, the runnable `examples/basic` package and the `benchmarks`
 package.
+
+## Grid neighbors
+
+```moonbit nocheck
+let neighbors = @geocodec.cell_neighbors("IO91WM", @geocodec.Maidenhead).unwrap()
+println(neighbors[4]) // IO91XM, the east neighbor
+```
+
+Use `cell_neighbors` with any of the three grid formats or call `neighbors()`
+on a `Location` already described as a cell. The eight slots are SW, S, SE, W,
+E, NW, N, NE. Longitude wraps at the date line, and latitude clamps at the
+poles. Point formats and incomplete Plus Codes return `None`.
 
 ## One model, two families
 
@@ -163,7 +175,7 @@ operations; those belong to separate projection/geodesy layers.
 
 ## Tests
 
-868 test blocks: published vectors, round-trips at every precision, deterministic
+872 test blocks: published vectors, round-trips at every precision, deterministic
 property tests, cover checks, unified-model conversion checks and a robustness
 pass over malformed input. CI checks, builds and tests `js`, `wasm`, `wasm-gc`
 and `native`. Native builds require a C compiler. CI also runs the examples,

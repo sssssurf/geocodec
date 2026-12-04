@@ -6,9 +6,9 @@ keep their work on GitHub without filing another form. See the
 [nine-point checklist](docs/十一月验收.md#九项验收指南对照) and the
 [official toolchain download](https://www.moonbitlang.com/download/).
 
-Version **0.10.0** preserves URI parameter punctuation during free-text scanning,
-returns no results for nonpositive budgets, and stops reading when the result
-budget is reached. See the [November acceptance record](docs/十一月验收.md).
+Version **0.11.0** adds Maidenhead neighbors and one neighbor lookup for
+Geohash, Plus Codes and Maidenhead. See the
+[November review and December repair](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -65,7 +65,7 @@ UTM/MGRS 投影、椭球测地线或坐标系转换——这些属于投影/测�
 | --- | --- | --- | --- | --- | --- |
 | Geohash | Niemeyer, 2008 | 1–12 chars | centre | yes | neighbours, precision for metres, box covering |
 | Plus Codes | Open Location Code | 2–15 digits | centre | yes | shorten/recover, neighbours, padding |
-| Maidenhead | IARU locator scheme | 2–10 chars | centre | yes | fields through extended squares |
+| Maidenhead | IARU locator scheme | 2–10 chars | centre | yes | neighbors, fields through extended squares |
 | Geo URI | RFC 5870 | format | parse | — | altitude, `u=`, `crs=` |
 | DMS | conventional | format | parse | — | `°`, `'`, `"`, `d/m/s`, `:`, hemispheres |
 
@@ -134,7 +134,7 @@ For a clean project, pin the published version:
 ```bash
 moon new geocodec-demo --user example
 cd geocodec-demo
-moon add sssssurf/geocodec@0.10.0
+moon add sssssurf/geocodec@0.11.0
 ```
 
 Replace `cmd/main/moon.pkg` with:
@@ -215,7 +215,22 @@ exactly the cell it was encoded from rather than to a float approximation.
 let london = @geocodec.LatLng::new(51.5074, -0.1278).unwrap()
 @geocodec.maidenhead_encode(london, precision=6)  // Some("IO91WM")
 @geocodec.maidenhead_bounds("IO91WM")             // 5' x 2.5' cell
+@geocodec.maidenhead_adjacent("IO91WM", 1, 0)      // Some("IO91XM")
 ```
+
+### Neighbors in any grid
+
+```moonbit
+let neighbors = @geocodec.cell_neighbors("IO91WM", @geocodec.Maidenhead).unwrap()
+let cell = @geocodec.describe_cell("dr", @geocodec.GeoHash).unwrap()
+let nearby = cell.neighbors().unwrap()
+```
+
+The eight slots are SW, S, SE, W, E, NW, N, NE. Longitude wraps at the date
+line, and latitude clamps to the polar row, where slots can repeat. The
+`Location` method keeps the cell's format when its code is ambiguous, such as
+`dr`. The lookup returns `None` for point formats, invalid codes and short
+Plus Codes that still need a reference point.
 
 ### Any supported notation, semantics retained
 
@@ -278,13 +293,24 @@ plus-code: 47.365562, 8.524938 [cell, 13.8 m]
 maidenhead: 51.520833, -0.125000 [cell, 5772.2 m]
 geo-uri: 48.198634, 16.371648 [point, 80.0 m]
 geohash: 39.905090, 116.405640 [cell, 938.2 m]
+
+$ moon run --target js cmd/main -- neighbors IO91WM maidenhead
+neighbors: 8
+SW: IO91VL
+S: IO91WL
+SE: IO91XL
+W: IO91VM
+E: IO91XM
+NW: IO91VN
+N: IO91WN
+NE: IO91XN
 ```
 
 The full command list:
 
 ```text
 parse, geohash, plus, maidenhead, bbox, geouri, dms,
-scan, cover, info, convert, json, demo
+scan, cover, info, neighbors, convert, json, demo
 ```
 
 The CLI finds its subcommand after any runtime/script path a backend inserts, so
@@ -394,10 +420,10 @@ the formulas come from the public specifications listed below.
 
 ```text
 $ moon test --target js
-Total tests: 868, passed: 868, failed: 0.
+Total tests: 872, passed: 872, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 868, passed: 868, failed: 0.
+Total tests: 872, passed: 872, failed: 0.
 ```
 
 The suite is in five layers:
@@ -441,7 +467,7 @@ docs/             model notes, reproducible demo and development retrospective
 
 ## Status
 
-The current release is 0.10.0. For bug reports, include the input code and the
+The current release is 0.11.0. For bug reports, include the input code and the
 notation you expected.
 
 ## License

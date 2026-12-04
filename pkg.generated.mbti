@@ -28,6 +28,8 @@ pub fn ascii_upper(String) -> String
 
 pub fn ascii_upper_char(Char) -> Char
 
+pub fn cell_neighbors(String, LocationFormat) -> Array[String]?
+
 pub fn char_str(Char) -> String
 
 pub fn chars_of(String) -> Array[Char]
@@ -76,11 +78,15 @@ pub fn is_finite(Double) -> Bool
 
 pub fn lng_delta(Double, Double) -> Double
 
+pub fn maidenhead_adjacent(String, Int32, Int32) -> String?
+
 pub fn maidenhead_bounds(String) -> BoundingBox?
 
 pub fn maidenhead_decode(String) -> LatLng?
 
 pub fn maidenhead_encode(LatLng, precision? : Int32) -> String?
+
+pub fn maidenhead_neighbors(String) -> Array[String]?
 
 pub fn normalize_lng(Double) -> Double
 
@@ -199,6 +205,7 @@ pub fn Location::equal(Self, Self) -> Bool
 pub fn Location::intersects(Self, Self) -> Bool
 pub fn Location::is_cell(Self) -> Bool
 pub fn Location::is_point(Self) -> Bool
+pub fn Location::neighbors(Self) -> Array[String]?
 pub fn Location::not_equal(Self, Self) -> Bool
 pub fn Location::to_cell(Self, LocationFormat, Int32) -> Self?
 pub fn Location::to_geouri(Self) -> String
