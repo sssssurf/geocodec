@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-08T00:38:59.077Z",
+  "module": "sssssurf/geocodec",
+  "version": "0.11.1",
+  "source": "Mooncakes registry dependency in a separate module; no local path override",
+  "status": "passed",
+  "resolvedVersion": "0.11.1",
+  "output": [
+    "unknown_is_none: true",
+    "chained_unknown_is_none: true",
+    "chained_URI_omits_u: true",
+    "explicit_zero: true",
+    "unknown_CRS_rejected: true",
+    "tiny_u_preserved: true",
+    "fine_grid_keeps_40m_bound: true",
+    "grid_radius_below_1cm: true",
+    "plus_boundary: 8QGFJP22+",
+    "plus_west_neighbor: 8QGFJM2X+",
+    "plus_south_neighbor: 8QGFHPX2+",
+    "plus_large_offset: 86VG9M89+6HVRWCJ",
+    "text_pluscode: 6F9952W3+C6222",
+    "date_line_alias: true",
+    "DMS_seconds_positive: true",
+    "unique_cover_budget: true",
+    "explicit_geohash_target: geohash dr",
+    "geohash_contains_source: true",
+    "north_pole_bound: true",
+    "out_of_range_decimal_rejected: true",
+    "split_boundary_cover: 7z",
+    "maidenhead_10: IO91WM41PS",
+    "neighbors_geohash: 8 east=gcpvj2",
+    "neighbors_plus-code: 8 east=9C3XGV4C+XW",
+    "neighbors_maidenhead: 8 east=IO91XM",
+    "scan_uri_value: geo:1,2;tag=(room)",
+    "empty_scan_budget: 0",
+    "maidenhead_pole: true"
+  ],
+  "installedDependency": {
+    "name": "sssssurf/geocodec",
+    "version": "0.11.1",
+    "source": {
+      "kind": "registry"
+    },
+    "workspace_member": false
+  },
+  "archiveSha256": "c15f0b2411b57cc834c70dac473513123cec891803b2e7e201afe1dc258b862d",
+  "registryChecksumMatches": true,
+  "sourceFilesCompared": 42,
+  "licenseFilesCompared": [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "additionalFilesCompared": [
+    "scripts/check-semantics.mjs",
+    "examples/safety/expected.txt"
+  ],
+  "compiledSourceSha256": "fa05931c7e49f000165598c13a27c02af91e08eae37d2eb6c0d078eb1d8e42b9",
+  "releaseCodeCommit": "16e790709789192b6b01ec5314e22cb4088e2552",
+  "releaseCodeCi": "https://github.com/sssssurf/geocodec/actions/runs/47955279375",
+  "releaseCodeCiStatus": "success",
+  "ciJobs": [
+    {
+      "name": "test",
+      "id": 147103547394,
+      "status": "success",
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/47955279375/job/147103547394"
+    },
+    {
+      "name": "build-matrix (wasm-gc)",
+      "id": 147103547757,
+      "status": "success",
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/47955279375/job/147103547757"
+    },
+    {
+      "name": "build-matrix (native)",
+      "id": 147103547761,
+      "status": "success",
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/47955279375/job/147103547761"
+    },
+    {
+      "name": "build-matrix (wasm)",
+      "id": 147103547789,
+      "status": "success",
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/47955279375/job/147103547789"
+    }
+  ],
+  "consumerCompiler": "v1.0.0-rc1+3c0520448",
+  "ciCompiler": "v1.0.0-rc2+ca74ebe6d",
+  "checks": {
+    "js": {
+      "check": "passed",
+      "build": "passed",
+      "testsPassed": 874
+    },
+    "wasm": {
+      "check": "passed",
+      "build": "passed",
+      "testsPassed": 874
+    },
+    "wasm-gc": {
+      "check": "passed",
+      "build": "passed",
+      "testsPassed": 874
+    },
+    "native": {
+      "check": "passed",
+      "build": "passed",
+      "testsPassed": 874
+    }
+  }
+}
