@@ -213,64 +213,34 @@ pub fn geohash_cover(
   precision : Int32,
   max_cells~ : Int32 = 1000,
 ) -> Array[String]? {
-  if precision < 1 || precision > GEOHASH_MAX_PRECISION || max_cells < 1 {
-    return None
+  match cell_cover(box, GeoHash, precision, max_cells~) {
+    Ok(cells) => Some(cells)
+    Err(_) => None
+  }
+}
+
+///|
+fn geohash_cover_cells(
+  box : BoundingBox,
+  precision : Int32,
+  max_cells : Int32,
+) -> Result[Array[String], GridCoverError] {
+  if precision < 1 || precision > GEOHASH_MAX_PRECISION {
+    return Err(InvalidPrecision)
   }
   let bits = precision * 5
   let lng_bits = bits / 2 + bits % 2
   let lat_bits = bits / 2
-  let columns = 1 << lng_bits
-  let row_start = geohash_axis_index(box.south(), -90.0, 90.0, lat_bits)
-  let row_end = geohash_axis_index(box.north(), -90.0, 90.0, lat_bits)
-  let west = if box.west() == 180.0 { -180.0 } else { box.west() }
-  let start = geohash_axis_index(west, -180.0, 180.0, lng_bits)
-  let end = geohash_axis_index(box.east(), -180.0, 180.0, lng_bits)
-  let segments : Array[(Int32, Int32)] = []
-  if box.west() == 180.0 && box.east() == 180.0 {
-    segments.push((0, 0))
-  } else if west <= box.east() {
-    if box.east() == 180.0 && start > 0 {
-      segments.push((0, 0))
-    }
-    segments.push((start, end))
-  } else if end >= start {
-    // Coarse crossing segments overlap. Budget and emit their union once.
-    segments.push((0, columns - 1))
-  } else {
-    segments.push((0, end))
-    segments.push((start, columns - 1))
-  }
-  let row_count = row_end - row_start + 1
-  if row_count < 1 {
-    return None
-  }
-  let mut total = 0
-  for segment in segments {
-    let column_count = segment.1 - segment.0 + 1
-    if column_count < 1 {
-      continue
-    }
-    // Guard the multiplication before it can overflow a 32-bit Int.
-    if row_count > max_cells || column_count > max_cells {
-      return None
-    }
-    if row_count > (max_cells - total) / column_count {
-      return None
-    }
-    total = total + row_count * column_count
-  }
-  if total == 0 || total > max_cells {
-    return None
-  }
-  let out : Array[String] = []
-  for row in row_start..<=row_end {
-    for segment in segments {
-      for column in segment.0..<=segment.1 {
-        out.push(geohash_from_indices(row, column, lat_bits, lng_bits))
-      }
-    }
-  }
-  Some(out)
+  collect_grid_cover(
+    box,
+    1L << lng_bits,
+    fn(lat) { geohash_axis_index(lat, -90.0, 90.0, lat_bits).to_int64() },
+    fn(lng) { geohash_axis_index(lng, -180.0, 180.0, lng_bits).to_int64() },
+    fn(row, col) {
+      geohash_from_indices(row.to_int(), col.to_int(), lat_bits, lng_bits)
+    },
+    max_cells,
+  )
 }
 
 ///|

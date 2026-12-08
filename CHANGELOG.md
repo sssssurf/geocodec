@@ -4,6 +4,17 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-08
+
+- Add `cell_cover` and `cover-grid` for Geohash, Plus Code and Maidenhead
+  viewports, including antimeridian crossings and the closed date-line edge.
+  Count unique cells before encoding and report invalid precision, invalid
+  budget, unsupported grid or budget exhaustion separately.
+- Emit only the requested Plus Code digits, avoiding temporary full-length
+  strings when rendering large batches of grid keys.
+- Keep the legacy Geohash API and CLI, and run all three new cover workflows
+  including a rejected request in the acceptance example and CI.
+
 ## [0.11.1] - 2026-12-08
 
 - Shift Plus Code cells using exact row and column units. Large offsets at

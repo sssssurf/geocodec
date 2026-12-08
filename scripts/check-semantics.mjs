@@ -84,6 +84,21 @@ for (const [format, code, expected] of [
 }
 assert.equal(cli('neighbors', '9G8F+6X', 'plus'), 'neighbors: invalid or incomplete grid code');
 assert.equal(cli('neighbors', 'geo:1,2', 'geo-uri'), 'neighbors: format must be geohash, plus or maidenhead');
+for (const [format, precision, expected] of [
+  ['geohash', '1', ['2', 'r', '8', 'x']],
+  ['plus', '2', ['62000000+', '6V000000+']],
+  ['maidenhead', '2', ['AI', 'RI', 'AJ', 'RJ']],
+]) {
+  const input = ['cover-grid', format, '-1', '179', '1', '-179', precision];
+  assert.equal(cli(...input, String(expected.length)), ['cells: ' + expected.length, ...expected].join('\n'));
+  assert.equal(cli(...input, String(expected.length - 1)), 'cover-grid: cell budget exceeded');
+}
+assert.equal(cli('cover-grid', 'plus', '-90', '-180', '90', '180', '15', '2147483647'),
+  'cover-grid: cell budget exceeded');
+assert.equal(cli('cover-grid', 'plus', '0', '0', '0', '0', '2.5'), 'cover-grid: invalid grid precision');
+assert.equal(cli('cover-grid', 'plus', '0', '0', '0', '0', '2', '2147483648'),
+  'cover-grid: invalid cell budget');
+assert.equal(cli('cover-grid', 'plus', '90', '0', '-90', '0', '2'), 'cover-grid: not a valid box');
 const example = run(['run', '--target', 'js', 'examples/safety']);
 assert.equal(example, fs.readFileSync(path.join(root, 'examples/safety/expected.txt'), 'utf8').trim());
 
@@ -95,12 +110,16 @@ const version = fs.readFileSync(path.join(root, 'moon.mod'), 'utf8').match(/vers
 fs.writeFileSync(path.join(consumer, 'moon.mod'),
   `name = "safety/consumer"\nimport { "sssssurf/geocodec@${version}", }\n`);
 fs.writeFileSync(path.join(consumer, 'moon.pkg'),
-  'import { "sssssurf/geocodec", }\noptions("is-main": true)\n');
+  'import { "sssssurf/geocodec", }\npkgtype(kind: "executable")\n');
 fs.writeFileSync(path.join(consumer, 'moon.work'),
   `members = [".", "${root.replaceAll('\\', '/')}"]\n`);
-const valid = 'fn main { let loc = @geocodec.parse_location("geo:1,2").unwrap(); println(loc.raw) }\n';
-fs.writeFileSync(path.join(consumer, 'main.mbt'), valid);
-run(['check', '--target', 'js'], consumer);
+const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const quickStart = readme.split('### Quick start with Mooncakes')[1]?.split(/^## /m)[0];
+const program = quickStart?.match(/```moonbit\r?\n([\s\S]*?)```/)?.[1];
+const expected = [...(quickStart?.matchAll(/```text\r?\n([\s\S]*?)```/g) ?? [])].at(-1)?.[1];
+assert.ok(program && expected, 'README quick start must contain code and expected output');
+fs.writeFileSync(path.join(consumer, 'main.mbt'), program);
+assert.equal(run(['run', '--target', 'js', '.'], consumer), expected.replaceAll('\r\n', '\n').trim());
 for (const forged of [
   'fn main { let loc = @geocodec.parse_location("geo:1,2").unwrap(); let bad = { ..loc, uncertainty_m: Some(0.0) }; println(bad.raw) }',
   'fn main { let uri = @geocodec.geouri_parse("geo:1,2").unwrap(); let bad = { ..uri, crs: Some("custom-grid") }; println(bad.raw) }',
@@ -109,14 +128,15 @@ for (const forged of [
   const rejected = run(['check', '--target', 'js'], consumer, false);
   assert.match(rejected, /readonly|read.only|not.*public|cannot.*creat|cannot.*construct/i);
 }
-fs.writeFileSync(path.join(consumer, 'main.mbt'), valid);
+fs.writeFileSync(path.join(consumer, 'main.mbt'), program);
 const report = { status: 'passed', checks: ['CLI null versus zero', 'tiny positive u and coordinate precision',
   'unsupported CRS in JSON/geouri', 'unknown and known conversion bounds',
   'typed Geohash conversion and exact polar bounds', 'WGS84 decimal limits before rounding',
   'decimal point keeps its coordinates in geo URI',
   'ten-character Maidenhead and polar rectangle',
   'three CLI grids, polar direction slots, and rejected short Plus Codes',
-  'public safety example', 'external Location and GeoUri forgery rejected'],
+  'three date-line cover modes, exact budgets, and invalid request diagnostics',
+  'public safety example and README quick start', 'external Location and GeoUri forgery rejected'],
   date: new Date().toISOString() };
 fs.writeFileSync(path.join(directory, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 console.log('Semantic consumer checks passed');

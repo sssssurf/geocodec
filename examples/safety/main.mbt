@@ -125,4 +125,19 @@ fn main {
     "maidenhead_pole: " +
     (locator.north() == 90.0 && locator.east() == 180.0).to_string(),
   )
+  let viewport = @geocodec.BoundingBox::new(-1.0, 179.0, 1.0, -179.0).unwrap()
+  for
+    (format, precision) in [
+      (@geocodec.GeoHash, 1),
+      (@geocodec.PlusCode, 2),
+      (@geocodec.Maidenhead, 2),
+    ] {
+    let keys = @geocodec.cell_cover(viewport, format, precision, max_cells=4).unwrap()
+    println("cover_" + format.name() + ": " + keys.join(","))
+  }
+  println(
+    "cover_budget_rejected: " +
+    (@geocodec.cell_cover(viewport, @geocodec.Maidenhead, 2, max_cells=3)
+    is Err(@geocodec.CellBudgetExceeded)).to_string(),
+  )
 }

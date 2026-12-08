@@ -1,8 +1,7 @@
 import {
   "sssssurf/geocodec",
   "moonbitlang/core/env",
+  "moonbitlang/core/string",
 }
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")

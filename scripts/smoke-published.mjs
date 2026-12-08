@@ -14,7 +14,7 @@ fs.writeFileSync(path.join(directory,'moon.mod'),
   'name = "acceptance/geocodec-consumer"\n\nversion = "0.0.0"\n\nimport {\n'+
   `  "sssssurf/geocodec@${version}",\n}\n`);
 fs.writeFileSync(path.join(directory,'main/moon.pkg'),
-  'import {\n  "sssssurf/geocodec",\n}\n\noptions(\n  "is-main": true,\n)\n');
+  'import {\n  "sssssurf/geocodec",\n}\n\npkgtype(kind: "executable")\n');
 fs.copyFileSync(path.join(root,'examples/safety/main.mbt'),path.join(directory,'main/main.mbt'));
 const updateLog = path.join(directory,'registry-update.log');
 const updateFd = fs.openSync(updateLog,'w');

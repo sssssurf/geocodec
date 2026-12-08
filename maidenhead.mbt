@@ -5,20 +5,56 @@
 let maidenhead_weights : Array[Int64] = [57600L, 5760L, 240L, 24L, 1L]
 
 ///|
+const MAIDENHEAD_SPAN : Int64 = 1036800L
+
+///|
 /// Encode two to ten characters. The fifth pair subdivides its parent into
 /// 24 by 24 cells, following the IARU Region 1 2017 recommendation.
 pub fn maidenhead_encode(point : LatLng, precision~ : Int32 = 6) -> String? {
   if precision < 2 || precision > 10 || precision % 2 == 1 {
     return None
   }
-  let lon = decimal_grid_floor(point.lng(), 2880L) + 518400L
-  let mut lat = decimal_grid_floor(point.lat(), 5760L) + 518400L
+  let lon = maidenhead_lng_index(point.lng())
+  let lat = maidenhead_lat_index(point.lat())
+  Some(maidenhead_grid_code(lon, lat, precision / 2))
+}
+
+///|
+fn maidenhead_lng_index(lng : Double) -> Int64 {
+  decimal_grid_floor(lng, 2880L) + 518400L
+}
+
+///|
+fn maidenhead_lat_index(lat : Double) -> Int64 {
+  let index = decimal_grid_floor(lat, 5760L) + 518400L
   // The north pole is represented by the final latitude row. Longitudes are
   // already canonicalized to [-180, 180) by LatLng's constructor.
-  if lat >= 1036800L {
-    lat = 1036799L
+  if index >= MAIDENHEAD_SPAN {
+    MAIDENHEAD_SPAN - 1L
+  } else {
+    index
   }
-  Some(maidenhead_grid_code(lon, lat, precision / 2))
+}
+
+///|
+fn maidenhead_cover_cells(
+  box : BoundingBox,
+  precision : Int32,
+  max_cells : Int32,
+) -> Result[Array[String], GridCoverError] {
+  if precision < 2 || precision > 10 || precision % 2 == 1 {
+    return Err(InvalidPrecision)
+  }
+  let pairs = precision / 2
+  let step = maidenhead_weights[pairs - 1]
+  collect_grid_cover(
+    box,
+    MAIDENHEAD_SPAN / step,
+    fn(lat) { maidenhead_lat_index(lat) / step },
+    fn(lng) { maidenhead_lng_index(lng) / step },
+    fn(row, col) { maidenhead_grid_code(col * step, row * step, pairs) },
+    max_cells,
+  )
 }
 
 ///|
@@ -97,7 +133,7 @@ fn maidenhead_grid_shift(
   dy : Int32,
 ) -> String {
   let (lon, lat, pairs) = grid
-  let span = 1036800L
+  let span = MAIDENHEAD_SPAN
   let step = maidenhead_weights[pairs - 1]
   // Full Int32 offsets fit in Int64 even at the coarsest precision.
   let shifted_lon = (lon + dx.to_int64() * step) % span

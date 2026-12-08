@@ -1,14 +1,11 @@
 # geocodec
 
-Acceptance requires moonc `1.0.0-rc1` or newer. The November 30, 23:59 repository
-snapshot is reviewed in the first week of December. Approved applicants can
-keep their work on GitHub without filing another form. See the
-[nine-point checklist](docs/十一月验收.md#九项验收指南对照) and the
-[official toolchain download](https://www.moonbitlang.com/download/).
+Version **0.12.0** covers a WGS84 rectangle with Geohash, Plus Code or
+Maidenhead keys. The query handles the date line and checks the complete
+result against a cell budget before creating any keys.
+[December acceptance and reproducible scenarios](docs/十二月验收.md)
 
-Version **0.11.1** keeps large Plus Code offsets on the exact grid. CI tests the
-shared Geohash, Plus Code and Maidenhead neighbor workflow at every supported
-precision. See the [November review and December repairs](docs/十一月验收.md).
+Use moonc `1.0.0-rc1` or newer. [Official toolchain download](https://www.moonbitlang.com/download/)
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -44,8 +41,8 @@ let p = @geocodec.LatLng::new(39.9042, 116.4074).unwrap()
 | Notation | Encoding | Decoding | Bounds | Extras |
 | --- | --- | --- | --- | --- |
 | Geohash | 1–12 characters | centre | yes | neighbours, covering, precision for metres |
-| Plus Codes | 2–15 digits | centre | yes | shorten/recover, neighbours, padding |
-| Maidenhead | 2–10 characters | centre | yes | neighbors, fields through extended squares |
+| Plus Codes | 2, 4, 6, 8, 10–15 digits | centre | yes | box covering, shorten/recover, neighbors |
+| Maidenhead | 2, 4, 6, 8, 10 characters | centre | yes | box covering, neighbors |
 | Geo URI | RFC 5870 | RFC 5870 | — | altitude, uncertainty, CRS |
 | DMS | format | parse | — | symbols, `d/m/s`, colons, hemispheres |
 
@@ -54,8 +51,8 @@ Plus `LatLng`, `BoundingBox` (antimeridian aware), the `Location` model
 `parse_location`, `parse_codes` for free text, `describe_code` for automatic
 grid detection and `describe_cell(code, format)` when the grid is known,
 `Location::to_geouri` for a bounded cell→point conversion,
-`Location::to_cell` for explicit point→cell quantisation, and `geohash_cover`
-for box coverage.
+`Location::to_cell` for explicit point→cell quantisation, and `cell_cover`
+for box coverage in the selected grid.
 
 ## Install and run
 
@@ -72,7 +69,7 @@ For a clean project, pin the published version:
 ```bash
 moon new geocodec-demo --user example
 cd geocodec-demo
-moon add sssssurf/geocodec@0.11.1
+moon add sssssurf/geocodec@0.12.0
 ```
 
 Replace `cmd/main/moon.pkg` with:
@@ -93,6 +90,8 @@ fn main {
   println(@geocodec.pluscode_encode(point, code_length=8).unwrap())
   let location = @geocodec.parse_location("geo:48.198634,16.371648;u=40").unwrap()
   println(location.to_geouri())
+  let box = @geocodec.BoundingBox::new(-1.0, 179.0, 1.0, -179.0).unwrap()
+  println(@geocodec.cell_cover(box, @geocodec.PlusCode, 2, max_cells=2).unwrap().join(","))
 }
 ```
 
@@ -101,6 +100,7 @@ Run `moon run --target js cmd/main` from the project root. Expected output:
 ```text
 8QGFJP22+
 geo:48.198634,16.371648;u=40
+62000000+,6V000000+
 ```
 
 In a checkout of this repository, run the CLI and public API example:
@@ -111,7 +111,8 @@ moon run --target js examples/safety
 ```
 
 The CLI has the subcommands `parse`, `geohash`, `plus`, `maidenhead`, `bbox`,
-`geouri`, `dms`, `scan`, `cover`, `info`, `neighbors`, `convert`, `json` and `demo`. `json`
+`geouri`, `dms`, `scan`, `cover`, `cover-grid`, `info`, `neighbors`, `convert`,
+`json` and `demo`. `json`
 emits one line for scripts and AI agents. See `README.md` in the repository for
 recorded output, the runnable `examples/basic` package and the `benchmarks`
 package.
@@ -127,6 +128,14 @@ Use `cell_neighbors` with any of the three grid formats or call `neighbors()`
 on a `Location` already described as a cell. The eight slots are SW, S, SE, W,
 E, NW, N, NE. Longitude wraps at the date line, and latitude clamps at the
 poles. Point formats and incomplete Plus Codes return `None`.
+
+## Viewport coverage
+
+Use `cell_cover(box, format, precision, max_cells=1000)` for the distinct
+keys that points in the closed rectangle encode to. West greater than east
+crosses the date line. The result is ordered by latitude then canonical
+longitude. The API checks the whole result against the budget and returns
+`Err(CellBudgetExceeded)` without emitting partial keys.
 
 ## One model, two families
 
@@ -175,7 +184,7 @@ operations; those belong to separate projection/geodesy layers.
 
 ## Tests
 
-874 test blocks: published vectors, round-trips at every precision, deterministic
+879 test blocks: published vectors, round-trips at every precision, deterministic
 property tests, cover checks, unified-model conversion checks and a robustness
 pass over malformed input. CI checks, builds and tests `js`, `wasm`, `wasm-gc`
 and `native`. Native builds require a C compiler. CI also runs the examples,

@@ -66,6 +66,9 @@ jobs:
       - name: Map consumer semantics and readonly API
         run: node scripts/check-semantics.mjs
 
+      - name: Check the publishable package
+        run: moon package --list
+
       - name: Benchmarks
         working-directory: benchmarks
         run: moon bench
@@ -103,3 +106,9 @@ jobs:
         run: |
           moon run --target native examples/safety > _build/native-safety.txt
           diff -u examples/safety/expected.txt _build/native-safety.txt
+
+      - name: Date-line viewport lookup (native)
+        if: matrix.target == 'native'
+        run: |
+          moon run --target native cmd/main -- cover-grid plus -1 179 1 -179 2 2 > _build/native-cover.txt
+          printf '%s\n' 'cells: 2' '62000000+' '6V000000+' | diff -u - _build/native-cover.txt

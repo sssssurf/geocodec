@@ -26,3 +26,7 @@ neighbors_maidenhead: 8 east=IO91XM
 scan_uri_value: geo:1,2;tag=(room)
 empty_scan_budget: 0
 maidenhead_pole: true
+cover_geohash: 2,r,8,x
+cover_plus-code: 62000000+,6V000000+
+cover_maidenhead: AI,RI,AJ,RJ
+cover_budget_rejected: true

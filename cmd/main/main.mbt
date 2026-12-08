@@ -35,6 +35,7 @@ fn main {
     "dms" => run_dms(shifted)
     "scan" => run_scan(join_from(shifted, 2))
     "cover" => run_cover(shifted)
+    "cover-grid" => run_grid_cover(shifted)
     "info" => run_info(arg_at(shifted, 2))
     "convert" => run_convert(shifted)
     "json" => run_json(arg_at(shifted, 2))
@@ -56,6 +57,7 @@ fn is_command(text : String) -> Bool {
     | "dms"
     | "scan"
     | "cover"
+    | "cover-grid"
     | "info"
     | "convert"
     | "json"
@@ -79,6 +81,8 @@ fn print_usage() -> Unit {
     "  scan <text>                            find every code in a sentence\n" +
     "  cover <south> <west> <north> <east> <precision> [max]\n" +
     "                                         geohash cells covering a box\n" +
+    "  cover-grid <geohash|plus|maidenhead> <south> <west> <north> <east> <precision> [max]\n" +
+    "                                         distinct cells at the selected grid precision\n" +
     "  info <code>                            format, point, bounds, ground size\n" +
     "  convert <code> <geohash|plus|maidenhead> <precision>\n" +
     "                                         explicit point/cell quantisation\n" +
@@ -358,12 +362,63 @@ fn run_cover(args : Array[String]) -> Unit {
         }
         Some(v) => v
       }
-      println("cells: " + cells.length().to_string())
-      for code in cells {
-        println(code)
-      }
+      print_cover(cells)
     }
     _ => println("cover: need south, west, north, east, precision")
+  }
+}
+
+///|
+fn print_cover(cells : Array[String]) -> Unit {
+  println("cells: " + cells.length().to_string())
+  for code in cells {
+    println(code)
+  }
+}
+
+///|
+fn read_cover_int(text : String) -> Int32? {
+  Some(@string.parse_int(text[:])) catch {
+    _ => None
+  }
+}
+
+///|
+fn run_grid_cover(args : Array[String]) -> Unit {
+  guard grid_format(arg_at(args, 2)) is Some(format) else {
+    println("cover-grid: format must be geohash, plus or maidenhead")
+    return
+  }
+  guard @geocodec.parse_decimal(arg_at(args, 3)) is Some(south) &&
+    @geocodec.parse_decimal(arg_at(args, 4)) is Some(west) &&
+    @geocodec.parse_decimal(arg_at(args, 5)) is Some(north) &&
+    @geocodec.parse_decimal(arg_at(args, 6)) is Some(east) &&
+    @geocodec.BoundingBox::new(south, west, north, east) is Some(box) else {
+    println("cover-grid: not a valid box")
+    return
+  }
+  guard read_cover_int(arg_at(args, 7)) is Some(precision) else {
+    println("cover-grid: invalid grid precision")
+    return
+  }
+  let budget = if args.length() == 8 {
+    Some(1000)
+  } else {
+    read_cover_int(arg_at(args, 8))
+  }
+  guard budget is Some(max_cells) && args.length() <= 9 else {
+    println("cover-grid: invalid cell budget")
+    return
+  }
+  match @geocodec.cell_cover(box, format, precision, max_cells~) {
+    Ok(cells) => print_cover(cells)
+    Err(@geocodec.InvalidPrecision) =>
+      println("cover-grid: invalid grid precision")
+    Err(@geocodec.InvalidCellBudget) =>
+      println("cover-grid: invalid cell budget")
+    Err(@geocodec.CellBudgetExceeded) =>
+      println("cover-grid: cell budget exceeded")
+    Err(@geocodec.UnsupportedGrid) => println("cover-grid: unsupported grid")
   }
 }
 

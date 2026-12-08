@@ -157,7 +157,7 @@ pub fn parse_codes(
 /// Tokenize lazily: a small result budget must not copy the whole document.
 fn code_tokens(text : String) -> Iter[String] {
   let chars = text.iter()
-  Iter::new(fn() {
+  Iter(fn() {
     let token = StringBuilder()
     while chars.next() is Some(c) {
       if is_space(c) {

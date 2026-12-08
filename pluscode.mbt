@@ -77,54 +77,35 @@ pub fn pluscode_encode(point : LatLng, code_length~ : Int32 = 10) -> String? {
 /// Render an already quantized position, measured from the south-west corner.
 fn olc_format(lat : Int64, lng : Int64, length : Int32) -> String {
   let alphabet = chars_of(PLUSCODE_ALPHABET)
-  let mut lat_val = lat
-  let mut lng_val = lng
-  let reversed : Array[Char] = []
-  if length > 10 {
-    for _ in 0..<5 {
-      let lat_digit = (lat_val % 5L).to_int()
-      let lng_digit = (lng_val % 4L).to_int()
-      reversed.push(alphabet[lat_digit * 4 + lng_digit])
-      lat_val = lat_val / 5L
-      lng_val = lng_val / 4L
+  let lat_pair = lat / 3125L
+  let lng_pair = lng / 1024L
+  let mut place = OLC_PAIR_FIRST_PLACE
+  let out = StringBuilder()
+  let pairs = if length < 10 { length / 2 } else { 5 }
+  for pair in 0..<pairs {
+    if pair == 4 {
+      out.write_char(PLUSCODE_SEPARATOR)
     }
-  } else {
-    lat_val = lat_val / 3125L
-    lng_val = lng_val / 1024L
+    out.write_char(alphabet[(lat_pair / place % 20L).to_int()])
+    out.write_char(alphabet[(lng_pair / place % 20L).to_int()])
+    place /= 20L
   }
-  for _ in 0..<5 {
-    let lng_digit = (lng_val % 20L).to_int()
-    let lat_digit = (lat_val % 20L).to_int()
-    reversed.push(alphabet[lng_digit])
-    reversed.push(alphabet[lat_digit])
-    lat_val = lat_val / 20L
-    lng_val = lng_val / 20L
-  }
-  let chars : Array[Char] = []
-  let mut i = reversed.length()
-  while i > 0 {
-    i = i - 1
-    chars.push(reversed[i])
-  }
-  // Build the full 15-character form with the separator at position 8.
-  let buf = StringBuilder()
-  let mut k = 0
-  while k < chars.length() {
-    if k == 8 {
-      buf.write_char(PLUSCODE_SEPARATOR)
+  if length <= 8 {
+    for _ in length..<8 {
+      out.write_char(PLUSCODE_PADDING)
     }
-    buf.write_char(chars[k])
-    k = k + 1
+    out.write_char(PLUSCODE_SEPARATOR)
   }
-  if k == 8 {
-    buf.write_char(PLUSCODE_SEPARATOR)
+  let mut row_place = 625L
+  let mut col_place = 256L
+  for _ in 10..<length {
+    let row = (lat / row_place % 5L).to_int()
+    let col = (lng / col_place % 4L).to_int()
+    out.write_char(alphabet[row * 4 + col])
+    row_place /= 5L
+    col_place /= 4L
   }
-  let full = buf.to_string()
-  if length >= 8 {
-    full[0:length + 1].to_owned()
-  } else {
-    full[0:length].to_owned() + "0".repeat(8 - length) + "+"
-  }
+  out.to_string()
 }
 
 ///|
@@ -146,6 +127,37 @@ fn olc_lng_integer(lng : Double) -> Int64 {
   let mut v = decimal_grid_floor(lng, OLC_FINAL_LNG_PRECISION) + OLC_LNG_OFFSET
   v = (v % OLC_LNG_RANGE + OLC_LNG_RANGE) % OLC_LNG_RANGE
   v
+}
+
+///|
+fn pluscode_cover_cells(
+  box : BoundingBox,
+  precision : Int32,
+  max_cells : Int32,
+) -> Result[Array[String], GridCoverError] {
+  if precision < 2 || precision > 15 || (precision < 10 && precision % 2 != 0) {
+    return Err(InvalidPrecision)
+  }
+  let mut lat_step = OLC_PAIR_FIRST_PLACE * 3125L
+  let mut lng_step = OLC_PAIR_FIRST_PLACE * 1024L
+  for _ in 1..<(if precision < 10 { precision / 2 } else { 5 }) {
+    lat_step /= 20L
+    lng_step /= 20L
+  }
+  for _ in 10..<precision {
+    lat_step /= 5L
+    lng_step /= 4L
+  }
+  let height = lat_step
+  let width = lng_step
+  collect_grid_cover(
+    box,
+    OLC_LNG_RANGE / width,
+    fn(lat) { olc_lat_integer(lat) / height },
+    fn(lng) { olc_lng_integer(lng) / width },
+    fn(row, col) { olc_format(row * height, col * width, precision) },
+    max_cells,
+  )
 }
 
 ///|

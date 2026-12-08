@@ -73,6 +73,15 @@ test "bench: geohash cover" (it : @bench.T) {
 }
 
 ///|
+test "bench: Plus Code viewport cover" (it : @bench.T) {
+  it.bench(fn() {
+    it.keep(
+      @geocodec.cell_cover(bench_box, @geocodec.PlusCode, 10, max_cells=10000),
+    )
+  })
+}
+
+///|
 test "bench: scan a sentence" (it : @bench.T) {
   it.bench(fn() { it.keep(@geocodec.parse_codes(bench_text)) })
 }

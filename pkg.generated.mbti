@@ -28,6 +28,8 @@ pub fn ascii_upper(String) -> String
 
 pub fn ascii_upper_char(Char) -> Char
 
+pub fn cell_cover(BoundingBox, LocationFormat, Int32, max_cells? : Int32) -> Result[Array[String], GridCoverError]
+
 pub fn cell_neighbors(String, LocationFormat) -> Array[String]?
 
 pub fn char_str(Char) -> String
@@ -169,6 +171,14 @@ pub struct GeoUri {
 }
 pub fn GeoUri::equal(Self, Self) -> Bool
 pub fn GeoUri::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GridCoverError {
+  UnsupportedGrid
+  InvalidPrecision
+  InvalidCellBudget
+  CellBudgetExceeded
+}
 
 #derive(Eq)
 pub struct LatLng {

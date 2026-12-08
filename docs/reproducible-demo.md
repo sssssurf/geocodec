@@ -1,7 +1,7 @@
 # Reproducible review evidence
 
-November verification uses moon 0.1.20261117 and moonc v0.10.21+06da1ed44.
-Windows runs js/wasm/wasm-gc; native is tested in WSL Ubuntu 24.04 with GCC.
+The current version supports moonc 1.0.0-rc1 and later. Windows verification
+covers js/wasm/wasm-gc, and GitHub Actions also tests native on Linux.
 
 Run from the repository root:
 
@@ -17,7 +17,7 @@ node scripts/gen-olc-tests.mjs --check
 node scripts/gen-maidenhead-tests.mjs --check
 ```
 
-874 test blocks. See [the November review and December repair](十一月验收.md).
+879 test blocks. See the [December acceptance scenarios](十二月验收.md).
 
 The snapshots below are checked by scripts/check-docs.mjs; --update refreshes
 them from actual commands, never manually invented values.
@@ -167,6 +167,10 @@ neighbors_maidenhead: 8 east=IO91XM
 scan_uri_value: geo:1,2;tag=(room)
 empty_scan_budget: 0
 maidenhead_pole: true
+cover_geohash: 2,r,8,x
+cover_plus-code: 62000000+,6V000000+
+cover_maidenhead: AI,RI,AJ,RJ
+cover_budget_rejected: true
 ```
 
 Unknown accuracy also remains unknown after quantisation:
