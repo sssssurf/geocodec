@@ -200,6 +200,11 @@ pub fn Location::is_point(self : Location) -> Bool {
 }
 
 ///|
+let neighbor_offsets : Array[(Int32, Int32)] = [
+  (-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1),
+]
+
+///|
 /// Find the eight directional neighbors of an explicitly identified grid cell.
 /// Order is SW, S, SE, W, E, NW, N, NE. Longitude wraps and latitude
 /// clamps, so slots can repeat at a pole. Point formats have no cell neighbors.

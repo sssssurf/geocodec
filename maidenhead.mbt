@@ -126,13 +126,9 @@ pub fn maidenhead_adjacent(locator : String, dx : Int32, dy : Int32) -> String? 
 /// At the poles, clamping may repeat a cell or return the input cell.
 pub fn maidenhead_neighbors(locator : String) -> Array[String]? {
   guard maidenhead_grid_position(locator) is Some(grid) else { return None }
-  let out : Array[String] = []
-  for dy in [-1, 0, 1] {
-    for dx in [-1, 0, 1] {
-      if dx != 0 || dy != 0 {
-        out.push(maidenhead_grid_shift(grid, dx, dy))
-      }
-    }
-  }
-  Some(out)
+  Some(
+    neighbor_offsets.map(fn(offset) {
+      maidenhead_grid_shift(grid, offset.0, offset.1)
+    }),
+  )
 }

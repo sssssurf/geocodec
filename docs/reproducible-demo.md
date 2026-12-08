@@ -17,7 +17,7 @@ node scripts/gen-olc-tests.mjs --check
 node scripts/gen-maidenhead-tests.mjs --check
 ```
 
-872 test blocks. See [the November review and December repair](十一月验收.md).
+874 test blocks. See [the November review and December repair](十一月验收.md).
 
 The snapshots below are checked by scripts/check-docs.mjs; --update refreshes
 them from actual commands, never manually invented values.
@@ -150,6 +150,7 @@ grid_radius_below_1cm: true
 plus_boundary: 8QGFJP22+
 plus_west_neighbor: 8QGFJM2X+
 plus_south_neighbor: 8QGFHPX2+
+plus_large_offset: 86VG9M89+6HVRWCJ
 text_pluscode: 6F9952W3+C6222
 date_line_alias: true
 DMS_seconds_positive: true

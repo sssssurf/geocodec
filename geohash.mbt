@@ -143,43 +143,40 @@ pub fn geohash_decode(code : String) -> LatLng? {
 /// `None` when the input is not a geohash; at a pole the latitude is clamped,
 /// so a northward move from the top row can repeat the same cell.
 pub fn geohash_adjacent(code : String, dx : Int32, dy : Int32) -> String? {
-  match geohash_bounds(code) {
-    None => None
-    Some(b) => {
-      let center = match b.center() {
-        None => return None
-        Some(c) => c
-      }
-      let lat = clamp_lat(center.lat() + (b.north - b.south) * dy.to_double())
-      let lng = normalize_lng(center.lng() + b.width() * dx.to_double())
-      match LatLng::new(lat, lng) {
-        None => None
-        Some(p) => geohash_encode(p, chars_of(trim_ascii(code)).length())
-      }
-    }
+  guard geohash_bounds(code) is Some(bounds) && bounds.center() is Some(center) else {
+    return None
   }
+  geohash_shift(bounds, center, trim_ascii(code).length(), dx, dy)
+}
+
+///|
+fn geohash_shift(
+  bounds : BoundingBox,
+  center : LatLng,
+  precision : Int32,
+  dx : Int32,
+  dy : Int32,
+) -> String? {
+  let lat = clamp_lat(center.lat() + bounds.height() * dy.to_double())
+  let lng = center.lng() + bounds.width() * dx.to_double()
+  guard LatLng::new(lat, lng) is Some(point) else { return None }
+  geohash_encode(point, precision)
 }
 
 ///|
 /// The eight neighbouring cells, ordered south-west, south, south-east, west,
 /// east, north-west, north, north-east.
 pub fn geohash_neighbors(code : String) -> Array[String]? {
-  if geohash_bounds(code) is None {
+  guard geohash_bounds(code) is Some(bounds) && bounds.center() is Some(center) else {
     return None
   }
+  let precision = trim_ascii(code).length()
   let out : Array[String] = []
-  for dy in [-1, 0, 1] {
-    for dx in [-1, 0, 1] {
-      if dx != 0 || dy != 0 {
-        match geohash_adjacent(code, dx, dy) {
-          Some(n) => out.push(n)
-          None => return None
-        }
-      }
+  for (dx, dy) in neighbor_offsets {
+    guard geohash_shift(bounds, center, precision, dx, dy) is Some(neighbor) else {
+      return None
     }
-  }
-  if out.length() != 8 {
-    return None
+    out.push(neighbor)
   }
   Some(out)
 }

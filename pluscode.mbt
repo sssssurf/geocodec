@@ -64,9 +64,21 @@ pub fn pluscode_encode(point : LatLng, code_length~ : Int32 = 10) -> String? {
   } else {
     code_length
   }
+  Some(
+    olc_format(
+      olc_lat_integer(point.lat()),
+      olc_lng_integer(point.lng()),
+      length,
+    ),
+  )
+}
+
+///|
+/// Render an already quantized position, measured from the south-west corner.
+fn olc_format(lat : Int64, lng : Int64, length : Int32) -> String {
   let alphabet = chars_of(PLUSCODE_ALPHABET)
-  let mut lat_val = olc_lat_integer(point.lat())
-  let mut lng_val = olc_lng_integer(point.lng())
+  let mut lat_val = lat
+  let mut lng_val = lng
   let reversed : Array[Char] = []
   if length > 10 {
     for _ in 0..<5 {
@@ -109,9 +121,9 @@ pub fn pluscode_encode(point : LatLng, code_length~ : Int32 = 10) -> String? {
   }
   let full = buf.to_string()
   if length >= 8 {
-    Some(full[0:length + 1].to_owned())
+    full[0:length + 1].to_owned()
   } else {
-    Some(full[0:length].to_owned() + "0".repeat(8 - length) + "+")
+    full[0:length].to_owned() + "0".repeat(8 - length) + "+"
   }
 }
 
@@ -245,8 +257,16 @@ pub fn pluscode_code_length(code : String) -> Int32 {
 }
 
 ///|
-/// The bounding box a full Plus Code denotes.
-pub fn pluscode_bounds(code : String) -> BoundingBox? {
+priv struct OlcCell {
+  lat : Int64
+  lng : Int64
+  step_lat : Int64
+  step_lng : Int64
+  length : Int32
+}
+
+///|
+fn olc_cell(code : String) -> OlcCell? {
   if !pluscode_is_full(code) {
     return None
   }
@@ -306,13 +326,20 @@ pub fn pluscode_bounds(code : String) -> BoundingBox? {
     step_lat = row_place
     step_lng = col_place
   }
+  Some({ lat, lng, step_lat, step_lng, length: chars.length(), })
+}
+
+///|
+/// The bounding box a full Plus Code denotes.
+pub fn pluscode_bounds(code : String) -> BoundingBox? {
+  guard olc_cell(code) is Some(cell) else { return None }
   let lat_scale = OLC_FINAL_LAT_PRECISION.to_double()
   let lng_scale = OLC_FINAL_LNG_PRECISION.to_double()
   BoundingBox::new(
-    lat.to_double() / lat_scale,
-    lng.to_double() / lng_scale,
-    (lat + step_lat).to_double() / lat_scale,
-    (lng + step_lng).to_double() / lng_scale,
+    cell.lat.to_double() / lat_scale,
+    cell.lng.to_double() / lng_scale,
+    (cell.lat + cell.step_lat).to_double() / lat_scale,
+    (cell.lng + cell.step_lng).to_double() / lng_scale,
   )
 }
 
@@ -330,44 +357,27 @@ pub fn pluscode_decode(code : String) -> LatLng? {
 /// precision. At a pole the latitude is clamped, so a northward move from the
 /// top row can repeat the same cell.
 pub fn pluscode_adjacent(code : String, dx : Int32, dy : Int32) -> String? {
-  let bounds = match pluscode_bounds(code) {
-    None => return None
-    Some(b) => b
-  }
-  let center = match bounds.center() {
-    None => return None
-    Some(c) => c
-  }
-  let lat = clamp_lat(center.lat() + bounds.height() * dy.to_double())
-  let lng = normalize_lng(center.lng() + bounds.width() * dx.to_double())
-  let point = match LatLng::new(lat, lng) {
-    None => return None
-    Some(p) => p
-  }
-  pluscode_encode(point, code_length=pluscode_code_length(code))
+  guard olc_cell(code) is Some(cell) else { return None }
+  Some(olc_shift(cell, dx, dy))
+}
+
+///|
+fn olc_shift(cell : OlcCell, dx : Int32, dy : Int32) -> String {
+  // Shift exact indices. Multiplying a rounded Double width by a large
+  // offset can move several of the finest cells away from the requested one.
+  let x = cell.lng + OLC_LNG_OFFSET + cell.step_lng * dx.to_int64()
+  let lng = (x % OLC_LNG_RANGE + OLC_LNG_RANGE) % OLC_LNG_RANGE
+  let y = cell.lat + OLC_LAT_OFFSET + cell.step_lat * dy.to_int64()
+  let last_row = OLC_LAT_OFFSET * 2L - cell.step_lat
+  let lat = if y < 0L { 0L } else if y > last_row { last_row } else { y }
+  olc_format(lat, lng, cell.length)
 }
 
 ///|
 /// The eight neighbouring cells, in the same order as `geohash_neighbors`.
 pub fn pluscode_neighbors(code : String) -> Array[String]? {
-  if pluscode_bounds(code) is None {
-    return None
-  }
-  let out : Array[String] = []
-  for dy in [-1, 0, 1] {
-    for dx in [-1, 0, 1] {
-      if dx != 0 || dy != 0 {
-        match pluscode_adjacent(code, dx, dy) {
-          Some(n) => out.push(n)
-          None => return None
-        }
-      }
-    }
-  }
-  if out.length() != 8 {
-    return None
-  }
-  Some(out)
+  guard olc_cell(code) is Some(cell) else { return None }
+  Some(neighbor_offsets.map(fn(offset) { olc_shift(cell, offset.0, offset.1) }))
 }
 
 ///|

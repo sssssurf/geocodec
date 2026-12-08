@@ -5,7 +5,7 @@
 
 name = "sssssurf/geocodec"
 
-version = "0.11.0"
+version = "0.11.1"
 
 readme = "README.mbt.md"
 

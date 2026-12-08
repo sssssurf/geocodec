@@ -6,9 +6,9 @@ keep their work on GitHub without filing another form. See the
 [nine-point checklist](docs/十一月验收.md#九项验收指南对照) and the
 [official toolchain download](https://www.moonbitlang.com/download/).
 
-Version **0.11.0** adds Maidenhead neighbors and one neighbor lookup for
-Geohash, Plus Codes and Maidenhead. See the
-[November review and December repair](docs/十一月验收.md).
+Version **0.11.1** keeps large Plus Code offsets on the exact grid. CI tests the
+shared Geohash, Plus Code and Maidenhead neighbor workflow at every supported
+precision. See the [November review and December repairs](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -134,7 +134,7 @@ For a clean project, pin the published version:
 ```bash
 moon new geocodec-demo --user example
 cd geocodec-demo
-moon add sssssurf/geocodec@0.11.0
+moon add sssssurf/geocodec@0.11.1
 ```
 
 Replace `cmd/main/moon.pkg` with:
@@ -420,10 +420,10 @@ the formulas come from the public specifications listed below.
 
 ```text
 $ moon test --target js
-Total tests: 872, passed: 872, failed: 0.
+Total tests: 874, passed: 874, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 872, passed: 872, failed: 0.
+Total tests: 874, passed: 874, failed: 0.
 ```
 
 The suite is in five layers:
@@ -467,7 +467,7 @@ docs/             model notes, reproducible demo and development retrospective
 
 ## Status
 
-The current release is 0.11.0. For bug reports, include the input code and the
+The current release is 0.11.1. For bug reports, include the input code and the
 notation you expected.
 
 ## License

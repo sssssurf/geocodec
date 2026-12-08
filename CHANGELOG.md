@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.1] - 2026-12-08
+
+- Shift Plus Code cells using exact row and column units. Large offsets at
+  15-digit precision no longer drift through rounded bounding-box widths.
+- Decode each neighbor query once and share compass order across the three
+  grids. Test all supported precisions at both poles and the date line.
+- Verify complete CLI neighbor output for all three formats, including
+  ambiguous codes and short Plus Codes that require a reference point.
+
 ## [0.11.0] - 2026-12-04
 
 - Add `maidenhead_adjacent` and `maidenhead_neighbors` for all five locator

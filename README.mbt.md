@@ -6,9 +6,9 @@ keep their work on GitHub without filing another form. See the
 [nine-point checklist](docs/十一月验收.md#九项验收指南对照) and the
 [official toolchain download](https://www.moonbitlang.com/download/).
 
-Version **0.11.0** adds Maidenhead neighbors and one neighbor lookup for
-Geohash, Plus Codes and Maidenhead. See the
-[November review and December repair](docs/十一月验收.md).
+Version **0.11.1** keeps large Plus Code offsets on the exact grid. CI tests the
+shared Geohash, Plus Code and Maidenhead neighbor workflow at every supported
+precision. See the [November review and December repairs](docs/十一月验收.md).
 
 
 Version 0.6.0 fixes the formal acceptance finding: `(40.6,129.7)` at length 8
@@ -72,7 +72,7 @@ For a clean project, pin the published version:
 ```bash
 moon new geocodec-demo --user example
 cd geocodec-demo
-moon add sssssurf/geocodec@0.11.0
+moon add sssssurf/geocodec@0.11.1
 ```
 
 Replace `cmd/main/moon.pkg` with:
@@ -175,7 +175,7 @@ operations; those belong to separate projection/geodesy layers.
 
 ## Tests
 
-872 test blocks: published vectors, round-trips at every precision, deterministic
+874 test blocks: published vectors, round-trips at every precision, deterministic
 property tests, cover checks, unified-model conversion checks and a robustness
 pass over malformed input. CI checks, builds and tests `js`, `wasm`, `wasm-gc`
 and `native`. Native builds require a C compiler. CI also runs the examples,

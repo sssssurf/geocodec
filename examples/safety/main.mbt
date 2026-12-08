@@ -53,6 +53,10 @@ fn main {
   )
   let from_text = @geocodec.parse_location("-2.804,7.003").unwrap()
   println(
+    "plus_large_offset: " +
+    @geocodec.pluscode_adjacent("8FVC9G8F+6XVRWCM", 2147483647, 0).unwrap(),
+  )
+  println(
     "text_pluscode: " + from_text.to_cell(@geocodec.PlusCode, 13).unwrap().raw,
   )
   let edge = @geocodec.BoundingBox::new(-1.0, 179.0, 1.0, 180.0).unwrap()

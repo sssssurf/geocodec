@@ -68,6 +68,22 @@ const locatorPole = JSON.parse(cli('json', 'RR99XX99XX'));
 assert.equal(locatorPole.format, 'maidenhead');
 assert.equal(locatorPole.north, 90);
 assert.equal(locatorPole.east, 180);
+// The same code can designate different grids. Verify the entire CLI result,
+// including all directional slots and duplicate slots at a polar row.
+const directions = ['SW', 'S', 'SE', 'W', 'E', 'NW', 'N', 'NE'];
+for (const [format, code, expected] of [
+  ['geohash', 'dr', ['dn', 'dq', 'dw', 'dp', 'dx', 'f0', 'f2', 'f8']],
+  ['maidenhead', 'dr', ['CQ', 'DQ', 'EQ', 'CR', 'ER', 'CR', 'DR', 'ER']],
+  ['plus', '8FVC9G8F+6X', [
+    '8FVC9G8F+5W', '8FVC9G8F+5X', '8FVC9G8G+52', '8FVC9G8F+6W',
+    '8FVC9G8G+62', '8FVC9G8F+7W', '8FVC9G8F+7X', '8FVC9G8G+72',
+  ]],
+]) {
+  const lines = expected.map((value, index) => directions[index] + ': ' + value);
+  assert.equal(cli('neighbors', code, format), ['neighbors: 8', ...lines].join('\n'));
+}
+assert.equal(cli('neighbors', '9G8F+6X', 'plus'), 'neighbors: invalid or incomplete grid code');
+assert.equal(cli('neighbors', 'geo:1,2', 'geo-uri'), 'neighbors: format must be geohash, plus or maidenhead');
 const example = run(['run', '--target', 'js', 'examples/safety']);
 assert.equal(example, fs.readFileSync(path.join(root, 'examples/safety/expected.txt'), 'utf8').trim());
 
@@ -99,6 +115,7 @@ const report = { status: 'passed', checks: ['CLI null versus zero', 'tiny positi
   'typed Geohash conversion and exact polar bounds', 'WGS84 decimal limits before rounding',
   'decimal point keeps its coordinates in geo URI',
   'ten-character Maidenhead and polar rectangle',
+  'three CLI grids, polar direction slots, and rejected short Plus Codes',
   'public safety example', 'external Location and GeoUri forgery rejected'],
   date: new Date().toISOString() };
 fs.writeFileSync(path.join(directory, 'report.json'), JSON.stringify(report, null, 2) + '\n');
