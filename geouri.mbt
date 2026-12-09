@@ -78,7 +78,9 @@ pub fn geouri_parse(input : String) -> GeoUri? {
         match parse_decimal(value) {
           None => return None
           Some(v) => {
-            if v < 0.0 || !is_finite(v) || (v == 0.0 && geo_nonzero(value)) {
+            if v < 0.0 ||
+              !is_finite(v) ||
+              (v == 0.0 && has_nonzero_decimal_digit(value)) {
               return None
             }
             uncertainty = Some(v)
@@ -216,16 +218,6 @@ fn geo_parameter_value(text : String) -> Bool {
 ///|
 fn geo_hex(c : Char) -> Bool {
   (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
-}
-
-///|
-fn geo_nonzero(text : String) -> Bool {
-  for c in text {
-    if c >= '1' && c <= '9' {
-      return true
-    }
-  }
-  false
 }
 
 ///|

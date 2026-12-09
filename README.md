@@ -1,8 +1,8 @@
 # geocodec
 
-Version **0.12.0** covers a WGS84 rectangle with Geohash, Plus Code or
-Maidenhead keys. The query handles the date line and checks the complete
-result against a cell budget before creating any keys.
+Version **0.12.1** tightens DMS parsing and exact viewport containment.
+Positive uncertainty envelopes round outward, even below grid resolution.
+The shared rectangle query is checked against 1,080 independent reference cases.
 [December acceptance and reproducible scenarios](docs/十二月验收.md)
 
 Use moonc `1.0.0-rc1` or newer. [Official toolchain download](https://www.moonbitlang.com/download/)
@@ -131,7 +131,7 @@ For a clean project, pin the published version:
 ```bash
 moon new geocodec-demo --user example
 cd geocodec-demo
-moon add sssssurf/geocodec@0.12.0
+moon add sssssurf/geocodec@0.12.1
 ```
 
 Replace `cmd/main/moon.pkg` with:
@@ -443,10 +443,10 @@ the formulas come from the public specifications listed below.
 
 ```text
 $ moon test --target js
-Total tests: 879, passed: 879, failed: 0.
+Total tests: 882, passed: 882, failed: 0.
 
 $ moon test --target wasm-gc
-Total tests: 879, passed: 879, failed: 0.
+Total tests: 882, passed: 882, failed: 0.
 ```
 
 The suite is in five layers:
@@ -491,7 +491,7 @@ docs/             model notes, reproducible demo and development retrospective
 
 ## Status
 
-The current release is 0.12.0. For bug reports, include the input code and the
+The current release is 0.12.1. For bug reports, include the input code and the
 notation you expected.
 
 ## License

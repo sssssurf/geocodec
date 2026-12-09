@@ -15,9 +15,10 @@ node scripts/check-docs.mjs
 node scripts/check-semantics.mjs
 node scripts/gen-olc-tests.mjs --check
 node scripts/gen-maidenhead-tests.mjs --check
+node scripts/check-cover-reference.mjs
 ```
 
-879 test blocks. See the [December acceptance scenarios](十二月验收.md).
+882 test blocks. See the [December acceptance scenarios](十二月验收.md).
 
 The snapshots below are checked by scripts/check-docs.mjs; --update refreshes
 them from actual commands, never manually invented values.
@@ -171,6 +172,9 @@ cover_geohash: 2,r,8,x
 cover_plus-code: 62000000+,6V000000+
 cover_maidenhead: AI,RI,AJ,RJ
 cover_budget_rejected: true
+tiny_cover_expands: true
+exact_region_excludes_outside: true
+mixed_dms_rejected: true
 ```
 
 Unknown accuracy also remains unknown after quantisation:
@@ -214,5 +218,5 @@ Tiny positive uncertainty survives JSON and URI formatting:
 
 ```text
 $ moon run --target js cmd/main -- json "geo:1.123456789123,2;u=0.0000001"
-{"format":"geo-uri","kind":"point","lat":1.123456789123,"lng":2,"south":1.1234567891220957,"west":1.9999999999990954,"north":1.1234567891239045,"east":2.0000000000009046,"resolution_m":0.0000002,"uncertainty_m":0.0000001,"cell_radius_m":null,"uncertainty_known":true,"area_m2":0.000000000000039999999999999994,"altitude_m":null,"crs":"wgs84","raw":"geo:1.123456789123,2;u=0.0000001","as_geouri":"geo:1.123456789123,2;u=0.0000001"}
+{"format":"geo-uri","kind":"point","lat":1.123456789123,"lng":2,"south":1.1234567891220955,"west":1.9999999999990952,"north":1.1234567891239047,"east":2.000000000000905,"resolution_m":0.0000002,"uncertainty_m":0.0000001,"cell_radius_m":null,"uncertainty_known":true,"area_m2":0.000000000000039999999999999994,"altitude_m":null,"crs":"wgs84","raw":"geo:1.123456789123,2;u=0.0000001","as_geouri":"geo:1.123456789123,2;u=0.0000001"}
 ```

@@ -31,3 +31,16 @@ test "dms formatting is stable" {
   assert_eq(format_dms(-0.5, false), "0°30′00.00″W")
   assert_eq(format_dms(0.0, true), "0°00′00.00″N")
 }
+
+///|
+test "DMS fractions and signs cannot silently move a coordinate to the opposite hemisphere" {
+  assert_true(parse_dms("179.9 59 59 E", false) is None)
+  assert_true(parse_location("30 0 0 N,179.9 59 59 E") is None)
+  assert_true(parse_dms("89.9 59 59 N", true) is None)
+  assert_true(parse_dms("90.0000000000000001N", true) is None)
+  assert_true(parse_dms("180.0000000000000001E", false) is None)
+  assert_true(parse_dms("30 59.5 30 N", true) is None)
+  assert_true(parse_dms("30 +1 N", true) is None)
+  assert_eq(parse_dms("179 59.5 E", false), Some(179.0 + 59.5 / 60.0))
+  assert_eq(parse_dms("180 0 0 E", false), Some(180.0))
+}

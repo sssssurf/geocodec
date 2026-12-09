@@ -9,6 +9,7 @@
 /// Accepted forms include `51.5`, `-51.5`, `51 30 26.5 N`, `51°30'26.5"N`,
 /// `51d30m26.5sN`, `51:30:26.5N` and a leading sign in place of a hemisphere.
 /// `is_lat` selects the latitude range and the accepted hemisphere letters.
+/// A decimal fraction belongs to the last numeric component only.
 pub fn parse_dms(input : String, is_lat : Bool) -> Double? {
   let source = trim_ascii(input)
   let s = ascii_upper(source)
@@ -56,19 +57,21 @@ pub fn parse_dms(input : String, is_lat : Bool) -> Double? {
   if !dms_units_in_order(chars, start, end) {
     return None
   }
-  let values = number_tokens(chars, start, end)
-  if values.length() == 0 || values.length() > 3 {
+  let tokens = number_tokens(chars, start, end)
+  if tokens.length() == 0 || tokens.length() > 3 {
     return None
+  }
+  let values : Array[Double] = []
+  for i, token in tokens {
+    if i + 1 < tokens.length() && token.contains(".") {
+      return None
+    }
+    guard parse_decimal(token) is Some(value) else { return None }
+    values.push(value)
   }
   let deg = values[0]
   let min = if values.length() > 1 { values[1] } else { 0.0 }
   let sec = if values.length() > 2 { values[2] } else { 0.0 }
-  if !is_finite(deg) || !is_finite(min) || !is_finite(sec) {
-    return None
-  }
-  if deg < 0.0 || min < 0.0 || sec < 0.0 {
-    return None
-  }
   if min >= 60.0 || sec >= 60.0 {
     return None
   }
@@ -76,11 +79,26 @@ pub fn parse_dms(input : String, is_lat : Bool) -> Double? {
   if deg > limit {
     return None
   }
-  if deg == limit && (min > 0.0 || sec > 0.0) {
-    return None
+  if deg == limit {
+    // Check the spelling when the conversion rounded onto the axis limit.
+    let degree_parts = split_text(tokens[0], '.')
+    if degree_parts.length() == 2 &&
+      parse_decimal(degree_parts[0]) == Some(limit) &&
+      has_nonzero_decimal_digit(degree_parts[1]) {
+      return None
+    }
+    for i in 1..<tokens.length() {
+      if has_nonzero_decimal_digit(tokens[i]) {
+        return None
+      }
+    }
   }
   let value = deg + min / 60.0 + sec / 3600.0
-  Some(sign * value)
+  if value > limit {
+    None
+  } else {
+    Some(sign * value)
+  }
 }
 
 ///|
@@ -129,14 +147,13 @@ fn dms_units_in_order(chars : Array[Char], start : Int32, end : Int32) -> Bool {
 }
 
 ///|
-/// Split a run of characters into numeric tokens, treating the usual degree
-/// symbols as separators. Returns the parsed values.
+/// Preserve each numeric spelling for fraction and range checks.
 fn number_tokens(
   chars : Array[Char],
   start : Int32,
   end : Int32,
-) -> Array[Double] {
-  let out : Array[Double] = []
+) -> Array[String] {
+  let out : Array[String] = []
   let mut token : Array[Char] = []
   let mut i = start
   while i < end {
@@ -145,10 +162,7 @@ fn number_tokens(
       token.push(c)
     } else if is_separator(c) {
       if token.length() > 0 {
-        match parse_token(token) {
-          Some(v) => out.push(v)
-          None => return []
-        }
+        out.push(string_of(token))
         token = []
       }
     } else {
@@ -158,17 +172,14 @@ fn number_tokens(
     i = i + 1
   }
   if token.length() > 0 {
-    match parse_token(token) {
-      Some(v) => out.push(v)
-      None => return []
-    }
+    out.push(string_of(token))
   }
   out
 }
 
 ///|
 fn is_number_char(c : Char) -> Bool {
-  (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '+'
+  (c >= '0' && c <= '9') || c == '.'
 }
 
 ///|
@@ -188,13 +199,6 @@ fn is_separator(c : Char) -> Bool {
   c.to_int() == 0x00B0 ||
   c.to_int() == 0x2032 ||
   c.to_int() == 0x2033
-}
-
-///|
-/// Parse a plain decimal number without exceptions. Coordinate tokens never
-/// need an exponent, so this intentionally accepts only `[+-]?digits[.digits]`.
-fn parse_token(chars : Array[Char]) -> Double? {
-  parse_decimal(string_of(chars))
 }
 
 ///|

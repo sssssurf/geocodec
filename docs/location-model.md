@@ -124,3 +124,14 @@ Date-line aliases are handled consistently in notation geometry queries.
   stays within the unified model's finite-diameter limit.
 - Source altitude remains in the conversion record. Grid output describes
   horizontal geometry, and its propagated bound is horizontal.
+
+## 0.12.1 精确包含与向外舍入
+
+- 位置和范围包含按储存的坐标比较，边界为闭合。正负 180° 仍指向同一经线。
+  点的位置落在范围之外时会明确排除，哪怕只差很小的经纬度。
+- 正 `u` 的纬度和经度包围盒端点向外取相邻可表示值。极小正 `u`
+  也有可观察的几何范围，显式 `u=0` 的包围盒仍是单点。
+- DMS 允许最后一个分量带小数。带分秒时要求其前置分量为整数。
+  纬经度上的整个角度均在有效范围内，错误输入不会被归一化到另一半球。
+[RFC 5870 不确定度定义](https://www.rfc-editor.org/rfc/rfc5870.html#section-3.4.3) ·
+[经纬度分量格式参考](https://www.govinfo.gov/content/pkg/GOVPUB-C13-92e4dabfb427e080af7c186190c4bebf/pdf/GOVPUB-C13-92e4dabfb427e080af7c186190c4bebf.pdf#page=9)

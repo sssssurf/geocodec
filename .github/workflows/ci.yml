@@ -37,6 +37,9 @@ jobs:
       - name: Pinned Maidenhead reference and generated checks
         run: node scripts/gen-maidenhead-tests.mjs --check
 
+      - name: Independent viewport coverage at all precisions
+        run: node scripts/check-cover-reference.mjs
+
       - name: Test (js)
         run: moon test --target js
 

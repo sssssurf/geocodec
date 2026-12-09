@@ -4,6 +4,17 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.1] - 2026-12-09
+
+- Reject DMS inputs that mix a fractional component with smaller units, or
+  use signs within the angle. Check the complete angle against the axis limit.
+- Round positive-uncertainty envelope coordinates outwards, including tiny
+  radii that previously collapsed to a point.
+- Use exact closed-region comparisons for containment at grid and date-line
+  boundaries. Points immediately outside a viewport are excluded.
+- Run an independent reference for 1,080 viewport cases in all 27 grid and
+  precision combinations as part of CI.
+
 ## [0.12.0] - 2026-12-08
 
 - Add `cell_cover` and `cover-grid` for Geohash, Plus Code and Maidenhead

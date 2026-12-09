@@ -30,3 +30,6 @@ cover_geohash: 2,r,8,x
 cover_plus-code: 62000000+,6V000000+
 cover_maidenhead: AI,RI,AJ,RJ
 cover_budget_rejected: true
+tiny_cover_expands: true
+exact_region_excludes_outside: true
+mixed_dms_rejected: true

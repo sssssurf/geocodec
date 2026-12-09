@@ -140,4 +140,22 @@ fn main {
     (@geocodec.cell_cover(viewport, @geocodec.Maidenhead, 2, max_cells=3)
     is Err(@geocodec.CellBudgetExceeded)).to_string(),
   )
+  let small = @geocodec.parse_location("geo:50,17;u=0.0000000000001").unwrap()
+  println(
+    "tiny_cover_expands: " +
+    (small.region.south() < 50.0 &&
+    small.region.north() > 50.0 &&
+    small.region.west() < 17.0 &&
+    small.region.east() > 17.0).to_string(),
+  )
+  let zero = @geocodec.parse_location("geo:50,17;u=0").unwrap()
+  let outside = @geocodec.LatLng::new(50.0000000005, 17.0).unwrap()
+  println(
+    "exact_region_excludes_outside: " +
+    (!zero.contains_point(outside)).to_string(),
+  )
+  println(
+    "mixed_dms_rejected: " +
+    (@geocodec.parse_location("30 0 0 N,179.9 59 59 E") is None).to_string(),
+  )
 }

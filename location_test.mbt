@@ -297,3 +297,42 @@ test "large finite uncertainty survives conversion and RFC decimal output" {
     .contains(LatLng::new(-90.0, 0.0).unwrap()),
   )
 }
+
+///|
+test "tiny positive geo URI uncertainty has outward geometry even when a Double addition rounds away" {
+  let location = parse_location("geo:50,17;u=0.0000000000001").unwrap()
+  let envelope = location.uncertainty_bounds().unwrap()
+  assert_eq(location.uncertainty_m, Some(1.0e-13))
+  assert_true(envelope == location.region)
+  assert_true(envelope.south() < 50.0 && envelope.north() > 50.0)
+  assert_true(envelope.west() < 17.0 && envelope.east() > 17.0)
+  let dateline = parse_location("geo:1,180;u=0.0000000000001").unwrap()
+  assert_true(dateline.region.crosses_antimeridian())
+  assert_true(dateline.region.contains(dateline.point))
+  let exact = parse_location("geo:50,17;u=0").unwrap()
+  assert_eq(exact.region.south(), exact.region.north())
+  assert_eq(exact.region.west(), exact.region.east())
+}
+
+///|
+test "closed regions exclude points just outside, including at the canonical date line" {
+  let exact = parse_location("geo:50,17;u=0").unwrap()
+  let nearby = parse_location("geo:50.0000000005,17;u=0").unwrap()
+  assert_false(exact.contains_point(nearby.point))
+  assert_false(exact.contains(nearby))
+  assert_false(exact.intersects(nearby))
+  let edge = BoundingBox::new(0.0, 180.0, 0.0, 180.0).unwrap()
+  assert_true(edge.contains(LatLng::new(0.0, -180.0).unwrap()))
+  assert_false(edge.contains(LatLng::new(0.0, 179.9999999995).unwrap()))
+  assert_false(edge.contains(LatLng::new(0.0, -179.9999999995).unwrap()))
+  let crossing = BoundingBox::new(-1.0, 179.0, 1.0, -179.0).unwrap()
+  assert_true(crossing.contains(LatLng::new(1.0, 179.0).unwrap()))
+  assert_false(crossing.contains(LatLng::new(1.0, 178.9999999995).unwrap()))
+  let envelope = parse_location("geo:0,180;u=1000").unwrap()
+  for input in ["geo:0,179.999;u=3", "geo:0,-179.999;u=3", "geo:0,-180;u=3"] {
+    assert_true(envelope.contains(parse_location(input).unwrap()))
+  }
+  let outside = parse_location("geo:0,-179.991;u=10").unwrap()
+  assert_true(envelope.intersects(outside))
+  assert_false(envelope.contains(outside))
+}

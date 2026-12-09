@@ -35,6 +35,13 @@ const exact = JSON.parse(cli('json', 'geo:1,2;u=0'));
 assert.equal(exact.uncertainty_m, 0);
 assert.equal(exact.uncertainty_known, true);
 assert.equal(exact.as_geouri, 'geo:1,2;u=0');
+assert.equal(exact.south, exact.north);
+assert.equal(exact.west, exact.east);
+const subGrid = JSON.parse(cli('json', 'geo:50,17;u=0.0000000000001'));
+assert.equal(subGrid.uncertainty_m, 1e-13);
+assert.ok(subGrid.south < 50 && subGrid.north > 50);
+assert.ok(subGrid.west < 17 && subGrid.east > 17);
+assert.ok(JSON.parse(cli('json', '30 0 0 N,179.9 59 59 E')).error);
 const tiny = 'geo:1.123456789123,2.987654321987;u=0.0000001';
 const precise = JSON.parse(cli('json', tiny));
 assert.ok(precise.uncertainty_m > 0 && precise.uncertainty_m < 0.000001);
@@ -130,6 +137,7 @@ for (const forged of [
 }
 fs.writeFileSync(path.join(consumer, 'main.mbt'), program);
 const report = { status: 'passed', checks: ['CLI null versus zero', 'tiny positive u and coordinate precision',
+  'outward positive uncertainty and rejected mixed fractional DMS',
   'unsupported CRS in JSON/geouri', 'unknown and known conversion bounds',
   'typed Geohash conversion and exact polar bounds', 'WGS84 decimal limits before rounding',
   'decimal point keeps its coordinates in geo URI',

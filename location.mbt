@@ -100,34 +100,7 @@ fn point_location(
   }
   match uncertainty_m {
     Some(u) if u > 0.0 && is_finite(u) => {
-      // A sphere with radius below WGS84's minimum curvature radius gives
-      // a conservative angular envelope, including at poles and date lines.
-      let angle = u / 6335000.0
-      let lat_delta = angle / 0.017453292519943295
-      let cos_lat = @math.cos(to_radians(point.lat()))
-      let touches_pole = point.lat().abs() + lat_delta >= 90.0
-      let lng_delta = if touches_pole {
-        180.0
-      } else {
-        @math.asin(@math.sin(angle) / cos_lat) / 0.017453292519943295
-      }
-      let region = if lat_delta >= 90.0 {
-        BoundingBox::new(-90.0, -180.0, 90.0, 180.0)
-      } else if lng_delta >= 180.0 {
-        BoundingBox::new(
-          clamp_lat(point.lat() - lat_delta),
-          -180.0,
-          clamp_lat(point.lat() + lat_delta),
-          180.0,
-        )
-      } else {
-        BoundingBox::new(
-          clamp_lat(point.lat() - lat_delta),
-          point.lng() - lng_delta,
-          clamp_lat(point.lat() + lat_delta),
-          point.lng() + lng_delta,
-        )
-      }
+      let region = uncertainty_region(point, u)
       match region {
         None => return None
         Some(box) =>
@@ -174,6 +147,44 @@ fn point_location(
 }
 
 ///|
+/// A sphere below WGS84's minimum curvature radius gives a conservative
+/// envelope. Widen representable endpoint coordinates outward so a positive
+/// radius cannot round to a degenerate point.
+fn uncertainty_region(point : LatLng, radius : Double) -> BoundingBox? {
+  let angle = radius / 6335000.0
+  let lat_delta = angle / 0.017453292519943295
+  if lat_delta >= 90.0 {
+    return BoundingBox::new(-90.0, -180.0, 90.0, 180.0)
+  }
+  let south = clamp_lat(-next_coordinate_up(lat_delta - point.lat()))
+  let north = clamp_lat(next_coordinate_up(point.lat() + lat_delta))
+  if south == -90.0 || north == 90.0 {
+    return BoundingBox::new(south, -180.0, north, 180.0)
+  }
+  let ratio = @math.sin(angle) / @math.cos(to_radians(point.lat()))
+  if ratio >= 1.0 {
+    return BoundingBox::new(south, -180.0, north, 180.0)
+  }
+  let lng_delta = @math.asin(ratio) / 0.017453292519943295
+  BoundingBox::new(
+    south,
+    -next_coordinate_up(lng_delta - point.lng()),
+    north,
+    next_coordinate_up(point.lng() + lng_delta),
+  )
+}
+
+///|
+/// Next representable Double above a finite angular coordinate.
+fn next_coordinate_up(value : Double) -> Double {
+  if value == 0.0 {
+    return 1L.reinterpret_as_double()
+  }
+  let bits = value.reinterpret_as_int64()
+  (if value < 0.0 { bits - 1L } else { bits + 1L }).reinterpret_as_double()
+}
+
+///|
 /// The representative point (cell centre, or the coordinate itself).
 pub fn Location::center(self : Location) -> LatLng {
   self.point
@@ -201,7 +212,14 @@ pub fn Location::is_point(self : Location) -> Bool {
 
 ///|
 let neighbor_offsets : Array[(Int32, Int32)] = [
-  (-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1),
+  (-1, -1),
+  (0, -1),
+  (1, -1),
+  (-1, 0),
+  (1, 0),
+  (-1, 1),
+  (0, 1),
+  (1, 1),
 ]
 
 ///|
@@ -411,31 +429,6 @@ fn center_shift_bound(source : LatLng, target : LatLng) -> Double {
   let lat = source.lat() - target.lat()
   let lng = lng_delta(source.lng(), target.lng())
   111700.0 * (lat * lat + lng * lng).sqrt()
-}
-
-///|
-/// Whether `outer` contains every point of `inner`, antimeridian included.
-fn box_contains(outer : BoundingBox, inner : BoundingBox) -> Bool {
-  let eps = 1.0e-9
-  if inner.south() < outer.south() - eps || inner.north() > outer.north() + eps {
-    return false
-  }
-  // Compare directed circular spans from the outer west edge. This handles
-  // both crossing boxes and the two names of the inclusive date-line edge.
-  if outer.width() >= 360.0 {
-    return true
-  }
-  if inner.width() >= 360.0 {
-    return false
-  }
-  let mut offset = normalize_lng(inner.west() - outer.west())
-  if offset < 0.0 {
-    offset = offset + 360.0
-  }
-  if offset > 360.0 - eps {
-    offset = 0.0
-  }
-  offset <= outer.width() + eps && inner.width() <= outer.width() - offset + eps
 }
 
 ///|

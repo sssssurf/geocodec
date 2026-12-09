@@ -122,20 +122,9 @@ pub fn BoundingBox::height(self : BoundingBox) -> Double {
 ///|
 /// True when the point lies inside the box, antimeridian crossing included.
 pub fn BoundingBox::contains(self : BoundingBox, point : LatLng) -> Bool {
-  // Edges are inclusive. A tiny tolerance absorbs the difference between a
-  // decimal coordinate and the rounded cell edge produced by a codec, without
-  // letting a genuinely outside point in (1e-9 degrees is about 0.1 mm).
-  let eps = 1.0e-9
-  if point.lat() < self.south - eps || point.lat() > self.north + eps {
-    return false
-  }
-  let lng = point.lng()
-  if self.west <= self.east {
-    (lng >= self.west - eps && lng <= self.east + eps) ||
-    (lng == -180.0 && self.east == 180.0)
-  } else {
-    lng >= self.west - eps || lng <= self.east + eps
-  }
+  point.lat() >= self.south &&
+  point.lat() <= self.north &&
+  lng_in_range(point.lng(), self)
 }
 
 ///|
@@ -172,6 +161,42 @@ fn lng_in_range(lng : Double, box : BoundingBox) -> Bool {
     (lng == 180.0 && box.west == -180.0)
   } else {
     lng >= box.west || lng <= box.east
+  }
+}
+
+///|
+/// Compare closed longitude intervals directly to avoid losing a narrow
+/// difference when subtracting endpoints on opposite sides of the date line.
+fn box_contains(outer : BoundingBox, inner : BoundingBox) -> Bool {
+  if inner.south < outer.south || inner.north > outer.north {
+    return false
+  }
+  let (outer_west, outer_east) = canonical_longitude_span(outer)
+  let (inner_west, inner_east) = canonical_longitude_span(inner)
+  if inner_west == inner_east {
+    return lng_in_range(inner_west, outer)
+  }
+  if outer_west > outer_east {
+    if inner_west > inner_east {
+      inner_west >= outer_west && inner_east <= outer_east
+    } else {
+      inner_west >= outer_west || inner_east <= outer_east
+    }
+  } else if inner_west > inner_east {
+    outer_west == -180.0 && outer_east == 180.0
+  } else {
+    inner_west >= outer_west && inner_east <= outer_east
+  }
+}
+
+///|
+fn canonical_longitude_span(box : BoundingBox) -> (Double, Double) {
+  if box.west == 180.0 {
+    // [180, e] starts at the same point as [-180, e]. Both literal 180
+    // endpoints denote one meridian, while [-180, 180] remains a full turn.
+    (-180.0, if box.east == 180.0 { -180.0 } else { box.east })
+  } else {
+    (box.west, box.east)
   }
 }
 

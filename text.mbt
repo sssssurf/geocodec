@@ -166,6 +166,17 @@ pub fn parse_decimal(text : String) -> Double? {
 }
 
 ///|
+/// After syntax validation, distinguish textual zero from positive magnitude.
+fn has_nonzero_decimal_digit(text : String) -> Bool {
+  for c in text {
+    if c >= '1' && c <= '9' {
+      return true
+    }
+  }
+  false
+}
+
+///|
 /// Split on ASCII whitespace, dropping empty fields.
 pub fn split_whitespace(text : String) -> Array[String] {
   let chars = chars_of(trim_ascii(text))
