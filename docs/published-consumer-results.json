@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-08T15:24:35.509Z",
+  "date": "2026-12-09T03:13:16.358Z",
   "module": "sssssurf/geocodec",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "source": "Mooncakes registry dependency in a separate module; no local path override",
   "status": "passed",
-  "resolvedVersion": "0.12.0",
+  "resolvedVersion": "0.12.1",
   "output": [
     "unknown_is_none: true",
     "chained_unknown_is_none: true",
@@ -37,17 +37,20 @@
     "cover_geohash: 2,r,8,x",
     "cover_plus-code: 62000000+,6V000000+",
     "cover_maidenhead: AI,RI,AJ,RJ",
-    "cover_budget_rejected: true"
+    "cover_budget_rejected: true",
+    "tiny_cover_expands: true",
+    "exact_region_excludes_outside: true",
+    "mixed_dms_rejected: true"
   ],
   "installedDependency": {
     "name": "sssssurf/geocodec",
-    "version": "0.12.0",
+    "version": "0.12.1",
     "source": {
       "kind": "registry"
     },
     "workspace_member": false
   },
-  "archiveSha256": "b25f9cadc095011257bf212a6bc3f7a6fffdcc1c656c950f47fe634a299c14cc",
+  "archiveSha256": "51369a490e9aa00fccebf7f468e3f67a2a0195664f1d056dbe362c5f7af7129b",
   "registryChecksumMatches": true,
   "sourceFilesCompared": 44,
   "licenseFilesCompared": [
@@ -61,40 +64,41 @@
     "README.mbt.md",
     "examples/safety/expected.txt",
     "scripts/check-semantics.mjs",
+    "scripts/check-cover-reference.mjs",
     "docs/十二月验收.md"
   ],
-  "compiledSourceSha256": "7dcec77658b5d52fc6bb9d3a8d6971f896f3905e857a6502cf128086f7dc2d5c",
-  "releaseCodeCommit": "543ed453f64945406582651cc899bfd0cb78e73b",
-  "releaseCodeCi": "https://github.com/sssssurf/geocodec/actions/runs/48092786558",
+  "compiledSourceSha256": "572f525f77610af0b0a2e0f591789ef1096700fad646e873d94b4eaae16ba497",
+  "releaseCodeCommit": "6967c3f8eccd2dab07d0a2c43b3e5020021d4db9",
+  "releaseCodeCi": "https://github.com/sssssurf/geocodec/actions/runs/48218974368",
   "releaseCodeCiStatus": "success",
   "ciJobs": [
     {
-      "name": "test",
-      "id": 147570651487,
-      "status": "success",
-      "url": "https://github.com/sssssurf/geocodec/actions/runs/48092786558/job/147570651487"
-    },
-    {
-      "name": "build-matrix (native)",
-      "id": 147570651908,
-      "status": "success",
-      "url": "https://github.com/sssssurf/geocodec/actions/runs/48092786558/job/147570651908"
-    },
-    {
       "name": "build-matrix (wasm)",
-      "id": 147570652047,
+      "id": 148013954786,
       "status": "success",
-      "url": "https://github.com/sssssurf/geocodec/actions/runs/48092786558/job/147570652047"
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/48218974368/job/148013954786"
     },
     {
       "name": "build-matrix (wasm-gc)",
-      "id": 147570652183,
+      "id": 148013955095,
       "status": "success",
-      "url": "https://github.com/sssssurf/geocodec/actions/runs/48092786558/job/147570652183"
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/48218974368/job/148013955095"
+    },
+    {
+      "name": "build-matrix (native)",
+      "id": 148013955146,
+      "status": "success",
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/48218974368/job/148013955146"
+    },
+    {
+      "name": "test",
+      "id": 148013955183,
+      "status": "success",
+      "url": "https://github.com/sssssurf/geocodec/actions/runs/48218974368/job/148013955183"
     }
   ],
   "readmeQuickStart": {
-    "version": "0.12.0",
+    "version": "0.12.1",
     "source": "registry",
     "output": [
       "8QGFJP22+",
@@ -102,28 +106,34 @@
       "62000000+,6V000000+"
     ]
   },
+  "baselineCodeCommit": "9e47df3872be295d1c36fd90f697d09c69ede6a6",
+  "independentViewport": {
+    "rectangles": 1080,
+    "formatPrecisionCombinations": 27,
+    "status": "passed"
+  },
   "consumerCompiler": "v1.0.0-rc1+3c0520448",
   "ciCompiler": "v1.0.0-rc2+ca74ebe6d",
   "checks": {
     "js": {
       "check": "passed",
       "build": "passed",
-      "testsPassed": 879
+      "testsPassed": 882
     },
     "wasm": {
       "check": "passed",
       "build": "passed",
-      "testsPassed": 879
+      "testsPassed": 882
     },
     "wasm-gc": {
       "check": "passed",
       "build": "passed",
-      "testsPassed": 879
+      "testsPassed": 882
     },
     "native": {
       "check": "passed",
       "build": "passed",
-      "testsPassed": 879
+      "testsPassed": 882
     }
   }
 }
